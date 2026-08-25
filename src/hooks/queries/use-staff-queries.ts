@@ -11,7 +11,7 @@ import {
   type StaffMemberView,
 } from "@/actions/staff-members";
 import type { CalendarSystem } from "@/constants/calendar-system";
-import { queryKeys } from "@/constants/query-keys";
+import { queryKeys, staffQueryKeys } from "@/constants/query-keys";
 import { isSupabaseConfigured } from "@/utils/env";
 import type { ActivityTimeframe } from "@/utils/date-ranges";
 
@@ -42,7 +42,7 @@ export function useStaffStatsQuery(
   },
 ) {
   return useQuery({
-    queryKey: queryKeys.staff.stats(businessId, timeframe, calendarSystem),
+    queryKey: staffQueryKeys.stats(businessId, timeframe, calendarSystem),
     queryFn: () =>
       fetchStaffStats(businessId, { timeframe, timeZone, calendarSystem }),
     enabled:

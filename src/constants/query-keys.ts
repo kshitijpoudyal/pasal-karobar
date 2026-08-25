@@ -1,5 +1,13 @@
 import type { TransactionListFilters } from "@/repository";
 
+export const staffQueryKeys = {
+  all: ["staff"] as const,
+  list: (businessId: string) =>
+    [...staffQueryKeys.all, "list", businessId] as const,
+  stats: (businessId: string, timeframe: string, calendarSystem: string) =>
+    [...staffQueryKeys.all, "stats", businessId, timeframe, calendarSystem] as const,
+};
+
 export const queryKeys = {
   business: {
     all: ["business"] as const,
@@ -66,11 +74,5 @@ export const queryKeys = {
     byIds: (userIds: string[]) =>
       [...queryKeys.profiles.all, "by-ids", ...userIds] as const,
   },
-  staff: {
-    all: ["staff"] as const,
-    list: (businessId: string) =>
-      [...queryKeys.staff.all, "list", businessId] as const,
-    stats: (businessId: string, timeframe: string, calendarSystem: string) =>
-      [...queryKeys.staff.all, "stats", businessId, timeframe, calendarSystem] as const,
-  },
+  staff: staffQueryKeys,
 } as const;
