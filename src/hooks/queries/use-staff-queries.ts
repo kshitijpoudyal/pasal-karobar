@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { fetchStaffStats } from "@/actions/fetch-staff-stats";
 import {
   createStaffMember,
   listStaffMembers,
@@ -9,8 +10,10 @@ import {
   type CreateStaffMemberInput,
   type StaffMemberView,
 } from "@/actions/staff-members";
+import type { CalendarSystem } from "@/constants/calendar-system";
 import { queryKeys } from "@/constants/query-keys";
 import { isSupabaseConfigured } from "@/utils/env";
+import type { ActivityTimeframe } from "@/utils/date-ranges";
 
 export function useStaffMembersQuery(
   businessId: string,
@@ -20,6 +23,33 @@ export function useStaffMembersQuery(
     queryKey: queryKeys.staff.list(businessId),
     queryFn: () => listStaffMembers(businessId),
     enabled: isSupabaseConfigured() && Boolean(businessId) && enabled,
+  });
+}
+
+export function useStaffStatsQuery(
+  businessId: string,
+  timeframe: ActivityTimeframe,
+  {
+    timeZone,
+    calendarSystem,
+    calendarReady = true,
+    enabled = true,
+  }: {
+    timeZone: string;
+    calendarSystem: CalendarSystem;
+    calendarReady?: boolean;
+    enabled?: boolean;
+  },
+) {
+  return useQuery({
+    queryKey: queryKeys.staff.stats(businessId, timeframe, calendarSystem),
+    queryFn: () =>
+      fetchStaffStats(businessId, { timeframe, timeZone, calendarSystem }),
+    enabled:
+      isSupabaseConfigured() &&
+      Boolean(businessId) &&
+      calendarReady &&
+      enabled,
   });
 }
 

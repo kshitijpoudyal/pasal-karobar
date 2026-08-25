@@ -9,7 +9,10 @@ import {
   daysBetweenDateKeys,
   daysInBsMonth,
   formatBsDayLong,
+  formatBsMonthShort,
   formatBsMonthYear,
+  formatBsWeekday,
+  formatBsWeekdayShort,
   loadNepaliModule,
 } from "@/utils/nepali-calendar";
 
@@ -57,6 +60,9 @@ describe("nepali-calendar", () => {
     expect(bsMonthLabel(4)).toBe("Shrawan");
     expect(formatBsDayLong("2023-04-14")).toContain("2080");
     expect(formatBsMonthYear("2023-04-14")).toContain("2080");
+    expect(formatBsWeekdayShort("2023-04-14")).toBe("Fri");
+    expect(formatBsWeekday("2026-08-02")).toBe("Sunday");
+    expect(formatBsMonthShort(4)).toBe("Shr");
   });
 
   it("caches repeated AD to BS conversions", () => {

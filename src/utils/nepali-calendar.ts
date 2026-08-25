@@ -90,6 +90,10 @@ export function preloadNepaliCalendar(): Promise<void> {
   return loadNepaliModule().then(() => undefined);
 }
 
+export function isNepaliCalendarReady(): boolean {
+  return getNepaliModuleSync() !== null;
+}
+
 function getNepaliModuleSync(): NepaliModule | null {
   return nepaliModule;
 }
@@ -123,7 +127,7 @@ function safeNepaliDateFromAd(dateKey: string): NepaliDateInstance | null {
   if (!mod) return null;
   try {
     const { year, month, day } = adPartsFromDateKey(dateKey);
-    return mod.NepaliDate.fromAD(new Date(year, month - 1, day));
+    return mod.NepaliDate.fromAD(new Date(Date.UTC(year, month - 1, day, 12)));
   } catch {
     if (process.env.NODE_ENV === "development") {
       console.warn("[nepali-calendar] unsupported AD dateKey", dateKey);
@@ -272,7 +276,19 @@ export function formatBsYear(dateKey: string): string | null {
 export function formatBsWeekday(dateKey: string): string | null {
   const nd = safeNepaliDateFromAd(dateKey);
   if (!nd) return null;
-  return nd.format("dddd");
+  // Library bug: "dddd" renders "Sunday0" (name + getDay()). "ddd" is the full weekday.
+  return nd.format("ddd");
+}
+
+export function formatBsWeekdayShort(dateKey: string): string | null {
+  const weekday = formatBsWeekday(dateKey);
+  if (!weekday) return null;
+  return weekday.slice(0, 3);
+}
+
+export function formatBsMonthShort(monthOneIndexed: number): string {
+  const label = bsMonthLabel(monthOneIndexed);
+  return label.length <= 3 ? label : label.slice(0, 3);
 }
 
 export function adDateKeyToAnchorDate(dateKey: string, timeZone: string): Date {

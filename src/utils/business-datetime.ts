@@ -171,6 +171,25 @@ export function formatDayLabelForDateKey(
   return format(labelDate, "EEEE, do MMM");
 }
 
+export function resolveCalendarMonthBounds(
+  anchorDateKey: string,
+  calendarSystem: CalendarSystem = "AD",
+): { fromKey: string; toKey: string } {
+  if (calendarSystem === "BS") {
+    const anchorBs = adDateKeyToBs(anchorDateKey);
+    if (anchorBs) {
+      const bounds = bsMonthBounds(anchorBs.year, anchorBs.month);
+      if (bounds) return bounds;
+    }
+  }
+
+  const { year, month } = parseDateKey(anchorDateKey);
+  const fromKey = `${year}-${String(month).padStart(2, "0")}-01`;
+  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const toKey = `${year}-${String(month).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
+  return { fromKey, toKey };
+}
+
 function zonedPeriodBoundsAd(
   granularity: DashboardGranularity,
   anchorKey: string,
@@ -187,13 +206,8 @@ function zonedPeriodBoundsAd(
       const fromKey = addDaysToDateKey(anchorKey, -(isoDay - 1));
       return { fromKey, toKey: addDaysToDateKey(fromKey, 6) };
     }
-    case "month": {
-      const { year, month } = parseDateKey(anchorKey);
-      const fromKey = `${year}-${String(month).padStart(2, "0")}-01`;
-      const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
-      const toKey = `${year}-${String(month).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
-      return { fromKey, toKey };
-    }
+    case "month":
+      return resolveCalendarMonthBounds(anchorKey, "AD");
     case "year": {
       const y = Number.parseInt(anchorKey.slice(0, 4), 10);
       return { fromKey: `${y}-01-01`, toKey: `${y}-12-31` };
@@ -221,7 +235,7 @@ function zonedPeriodBoundsBs(
       return { fromKey, toKey: addDaysToDateKey(fromKey, 6) };
     }
     case "month":
-      return bsMonthBounds(anchorBs.year, anchorBs.month);
+      return resolveCalendarMonthBounds(anchorKey, "BS");
     case "year":
       return bsYearBounds(anchorBs.year);
   }

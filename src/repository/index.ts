@@ -43,5 +43,7 @@ export { RepositoryError } from "@/repository/errors";
 export type {
   IncomeSummaryRow,
   IncomeSummaryFilters,
+  StaffAttributionRow,
+  StaffAttributionFilters,
   TransactionListFilters,
 } from "@/repository/transaction.repository";

@@ -10,6 +10,7 @@ import { DashboardService } from "@/services/dashboard.service";
 import { ExpenseCategoryService } from "@/services/expense-category.service";
 import { OwnerGuard } from "@/services/owner-guard";
 import { ServiceCatalogService } from "@/services/service-catalog.service";
+import { StaffStatsService } from "@/services/staff-stats.service";
 import { TransactionService } from "@/services/transaction.service";
 import type { Database } from "@/types/database";
 
@@ -23,6 +24,7 @@ export type AppServices = {
   customer: CustomerService;
   customerPhoto: CustomerPhotoService;
   dashboard: DashboardService;
+  staffStats: StaffStatsService;
 };
 
 export function createServices(repositories: Repositories): AppServices {
@@ -72,6 +74,7 @@ export function createServices(repositories: Repositories): AppServices {
     customer,
     customerPhoto,
     dashboard: new DashboardService(transaction, serviceCatalog, business, customer),
+    staffStats: new StaffStatsService(repositories.transaction, ownerGuard),
   };
 }
 
@@ -89,5 +92,6 @@ export {
   ServiceCatalogService,
   TransactionService,
   DashboardService,
+  StaffStatsService,
 };
 export { OwnerGuard, OwnerPermissionError } from "@/services/owner-guard";

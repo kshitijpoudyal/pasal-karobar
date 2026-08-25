@@ -159,17 +159,19 @@ export function DashboardTimeNavigator({
         </div>
       </div>
 
-      <PeriodPickerDialog
-        open={pickerOpen}
-        mode={pickerMode}
-        anchorDate={anchorDate}
-        anchorRef={periodTriggerRef}
-        minSelectableDate={minSelectableDate}
-        calendarSystem={calendarSystem}
-        timeZone={timeZone}
-        onClose={() => setPickerOpen(false)}
-        onApply={(date) => onAnchorChange(date)}
-      />
+      {pickerOpen ? (
+        <PeriodPickerDialog
+          open
+          mode={pickerMode}
+          anchorDate={anchorDate}
+          anchorRef={periodTriggerRef}
+          minSelectableDate={minSelectableDate}
+          calendarSystem={calendarSystem}
+          timeZone={timeZone}
+          onClose={() => setPickerOpen(false)}
+          onApply={(date) => onAnchorChange(date)}
+        />
+      ) : null}
     </>
   );
 }

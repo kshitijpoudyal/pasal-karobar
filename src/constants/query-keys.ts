@@ -70,5 +70,7 @@ export const queryKeys = {
     all: ["staff"] as const,
     list: (businessId: string) =>
       [...queryKeys.staff.all, "list", businessId] as const,
+    stats: (businessId: string, timeframe: string, calendarSystem: string) =>
+      [...queryKeys.staff.all, "stats", businessId, timeframe, calendarSystem] as const,
   },
 } as const;

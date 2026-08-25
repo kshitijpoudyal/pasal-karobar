@@ -36,6 +36,7 @@ import {
   startOfDay,
   stepBsMonthView,
   subMonths,
+  todayBsViewParts,
   type PeriodPickerMode,
   yearPageStartFor,
   yearsOnPage,
@@ -53,6 +54,8 @@ import {
   bsMonthLabel,
   bsMonthOptions,
   calendarCellsForBsMonth,
+  isNepaliCalendarReady,
+  preloadNepaliCalendar,
 } from "@/utils/nepali-calendar";
 
 export type PeriodPickerDialogProps = {
@@ -431,6 +434,12 @@ function YearPickerBody({
   );
 }
 
+function BsCalendarLoading() {
+  return (
+    <p className="py-8 text-center text-sm text-on-surface-variant">Loading calendar…</p>
+  );
+}
+
 function BsDayWeekPickerBody({
   mode,
   anchorDate,
@@ -441,7 +450,7 @@ function BsDayWeekPickerBody({
   timeZone,
   onSelect,
 }: {
-  mode: "day" | "week";
+  mode: "day" | "week" | "month";
   anchorDate: Date;
   viewBsYear: number;
   viewBsMonth: number;
@@ -744,28 +753,71 @@ export function PeriodPickerDialog({
   calendarSystem = "AD",
   timeZone = DEFAULT_BUSINESS_TIMEZONE,
 }: PeriodPickerDialogProps) {
-  const initialBs = anchorBsParts(anchorDate, timeZone);
+  const useBs = calendarSystem === "BS";
+  const [bsCalendarReady, setBsCalendarReady] = useState(
+    () => !useBs || isNepaliCalendarReady(),
+  );
   const [viewMonth, setViewMonth] = useState(() => startOfMonth(anchorDate));
   const [viewYear, setViewYear] = useState(() => getYear(anchorDate));
-  const [viewBsYear, setViewBsYear] = useState(() => initialBs?.year ?? 2080);
-  const [viewBsMonth, setViewBsMonth] = useState(() => initialBs?.month ?? 1);
+  const [viewBsYear, setViewBsYear] = useState(2083);
+  const [viewBsMonth, setViewBsMonth] = useState(1);
   const [yearPageStart, setYearPageStart] = useState(() =>
     yearPageStartFor(getYear(anchorDate)),
   );
   const [bsYearPageStart, setBsYearPageStart] = useState(() =>
-    bsYearPageStartFor(initialBs?.year ?? 2080),
+    bsYearPageStartFor(2083),
   );
 
   useEffect(() => {
+    if (!useBs) {
+      setBsCalendarReady(true);
+      return;
+    }
+
+    let cancelled = false;
+
+    function applyTodayBsView() {
+      const todayView = todayBsViewParts(timeZone);
+      if (!todayView) return;
+      setViewBsYear(todayView.year);
+      setViewBsMonth(todayView.month);
+      setBsYearPageStart(bsYearPageStartFor(todayView.year));
+    }
+
+    if (isNepaliCalendarReady()) {
+      applyTodayBsView();
+      setBsCalendarReady(true);
+      return;
+    }
+
+    setBsCalendarReady(false);
+    void preloadNepaliCalendar().then(() => {
+      if (cancelled) return;
+      applyTodayBsView();
+      setBsCalendarReady(true);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [useBs, timeZone]);
+
+  useEffect(() => {
     if (!open) return;
-    const bs = anchorBsParts(anchorDate, timeZone);
+
     setViewMonth(startOfMonth(anchorDate));
     setViewYear(getYear(anchorDate));
-    setViewBsYear(bs?.year ?? 2080);
-    setViewBsMonth(bs?.month ?? 1);
     setYearPageStart(yearPageStartFor(getYear(anchorDate)));
-    setBsYearPageStart(bsYearPageStartFor(bs?.year ?? 2080));
-  }, [open, anchorDate, timeZone]);
+
+    if (!useBs || !bsCalendarReady) return;
+
+    const todayView = todayBsViewParts(timeZone);
+    if (todayView) {
+      setViewBsYear(todayView.year);
+      setViewBsMonth(todayView.month);
+      setBsYearPageStart(bsYearPageStartFor(todayView.year));
+    }
+  }, [open, anchorDate, timeZone, useBs, bsCalendarReady]);
 
   useEffect(() => {
     if (!open) return;
@@ -783,24 +835,28 @@ export function PeriodPickerDialog({
     onClose();
   }
 
-  const useBs = calendarSystem === "BS";
+  const bsDayWeekPicker = bsCalendarReady ? (
+    <BsDayWeekPickerBody
+      mode={mode === "week" ? "week" : mode === "month" ? "month" : "day"}
+      anchorDate={anchorDate}
+      viewBsYear={viewBsYear}
+      viewBsMonth={viewBsMonth}
+      setViewBs={(year, month) => {
+        setViewBsYear(year);
+        setViewBsMonth(month);
+      }}
+      minSelectableDate={minSelectableDate}
+      timeZone={timeZone}
+      onSelect={commitSelection}
+    />
+  ) : (
+    <BsCalendarLoading />
+  );
 
   const body =
     mode === "day" || mode === "week" ? (
       useBs ? (
-        <BsDayWeekPickerBody
-          mode={mode}
-          anchorDate={anchorDate}
-          viewBsYear={viewBsYear}
-          viewBsMonth={viewBsMonth}
-          setViewBs={(year, month) => {
-            setViewBsYear(year);
-            setViewBsMonth(month);
-          }}
-          minSelectableDate={minSelectableDate}
-          timeZone={timeZone}
-          onSelect={commitSelection}
-        />
+        bsDayWeekPicker
       ) : (
         <DayWeekPickerBody
           mode={mode}
@@ -813,14 +869,7 @@ export function PeriodPickerDialog({
       )
     ) : mode === "month" ? (
       useBs ? (
-        <BsMonthPickerBody
-          anchorDate={anchorDate}
-          viewBsYear={viewBsYear}
-          setViewBsYear={setViewBsYear}
-          minSelectableDate={minSelectableDate}
-          timeZone={timeZone}
-          onSelect={commitSelection}
-        />
+        bsDayWeekPicker
       ) : (
         <MonthPickerBody
           anchorDate={anchorDate}
@@ -831,14 +880,18 @@ export function PeriodPickerDialog({
         />
       )
     ) : useBs ? (
-      <BsYearPickerBody
-        anchorDate={anchorDate}
-        pageStart={bsYearPageStart}
-        setPageStart={setBsYearPageStart}
-        minSelectableDate={minSelectableDate}
-        timeZone={timeZone}
-        onSelect={commitSelection}
-      />
+      bsCalendarReady ? (
+        <BsYearPickerBody
+          anchorDate={anchorDate}
+          pageStart={bsYearPageStart}
+          setPageStart={setBsYearPageStart}
+          minSelectableDate={minSelectableDate}
+          timeZone={timeZone}
+          onSelect={commitSelection}
+        />
+      ) : (
+        <BsCalendarLoading />
+      )
     ) : (
       <YearPickerBody
         anchorDate={anchorDate}

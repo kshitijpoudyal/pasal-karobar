@@ -41,28 +41,28 @@ function chartTitleFor(granularity: DashboardGranularity): string {
 export function DashboardContent() {
   const queryClient = useQueryClient();
   const { businessId } = useActiveBusiness();
-  const { timeZone, calendarSystem } = useBusinessDateSettings();
+  const { timeZone, calendarSystem, calendarReady } = useBusinessDateSettings();
   const [granularity, setGranularity] = useState<DashboardGranularity>("day");
   const [anchorDate, setAnchorDate] = useState(() =>
     clampAnchorToToday(new Date(), new Date(), timeZone),
   );
 
-  const range = useMemo(
-    () =>
-      resolveDashboardRange(
-        granularity,
-        anchorDate,
-        new Date(),
-        timeZone,
-        calendarSystem,
-      ),
-    [granularity, anchorDate, timeZone, calendarSystem],
-  );
+  const range = useMemo(() => {
+    if (!calendarReady) return null;
+    return resolveDashboardRange(
+      granularity,
+      anchorDate,
+      new Date(),
+      timeZone,
+      calendarSystem,
+    );
+  }, [calendarReady, granularity, anchorDate, timeZone, calendarSystem]);
 
-  const summaryQuery = useDashboardSummaryQuery(businessId, {
-    ...range,
-    granularity,
-  });
+  const summaryQuery = useDashboardSummaryQuery(
+    businessId,
+    range ? { ...range, granularity } : undefined,
+    { enabled: calendarReady },
+  );
   const summary = normalizeDashboardSummary(summaryQuery.data);
   const minSelectableDate = useMemo(() => {
     const iso = summaryQuery.data?.earliestTransactionDate;

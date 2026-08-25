@@ -6,17 +6,22 @@ import { MoreVertical, Trash2, UserPlus, Users } from "lucide-react";
 import { QueryState } from "@/components/layout/query-state";
 import { runConfirmedAction, useConfirmDrawer } from "@/components/confirm-drawer";
 import { Button } from "@/components/ui/button";
+import { TIMEFRAMES } from "@/features/activity/constants";
 import { RegisterStaffModal } from "@/features/staff-manager/components/register-staff-modal";
+import { StaffMemberStatsPanel } from "@/features/staff-manager/components/staff-member-stats";
 import {
   useCreateStaffMemberMutation,
   useRemoveStaffMemberMutation,
   useStaffMembersQuery,
+  useStaffStatsQuery,
 } from "@/hooks/queries/use-staff-queries";
+import { useBusinessDateSettings } from "@/hooks/use-business-date-settings";
 import { useActiveBusiness } from "@/providers/business-provider";
 import { useActiveMember } from "@/providers/active-member-provider";
 import { cn } from "@/lib/utils";
 import type { StaffMemberView } from "@/actions/staff-members";
 import { toast } from "@/components/toast";
+import type { ActivityTimeframe } from "@/utils/date-ranges";
 
 function roleBadgeLabel(role: StaffMemberView["role"]): string {
   return role === "OWNER" ? "Owner" : "Staff";
@@ -91,7 +96,15 @@ export function StaffSection() {
   const { confirm } = useConfirmDrawer();
   const { businessId } = useActiveBusiness();
   const { isOwner } = useActiveMember();
+  const { timeZone, calendarSystem, calendarReady } = useBusinessDateSettings();
+  const [timeframe, setTimeframe] = useState<ActivityTimeframe>("This Month");
   const staffQuery = useStaffMembersQuery(businessId, isOwner);
+  const statsQuery = useStaffStatsQuery(businessId, timeframe, {
+    timeZone,
+    calendarSystem,
+    calendarReady,
+    enabled: isOwner,
+  });
   const createMutation = useCreateStaffMemberMutation(businessId);
   const removeMutation = useRemoveStaffMemberMutation(businessId);
 
@@ -157,6 +170,8 @@ export function StaffSection() {
   }
 
   const staff = staffQuery.data ?? [];
+  const statsByUserId = statsQuery.data?.byUserId ?? {};
+  const unattributedEntries = statsQuery.data?.unattributedEntries ?? 0;
 
   return (
     <section className="space-y-6">
@@ -187,6 +202,24 @@ export function StaffSection() {
         </Button>
       </div>
 
+      <div className="hide-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
+        {TIMEFRAMES.map((label) => (
+          <button
+            key={label}
+            type="button"
+            onClick={() => setTimeframe(label)}
+            className={cn(
+              "shrink-0 rounded-full px-6 py-2.5 text-sm font-medium shadow-md transition-colors active:scale-95",
+              timeframe === label
+                ? "bg-primary text-on-primary"
+                : "border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low",
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
       <QueryState
         isLoading={staffQuery.isLoading}
         error={staffQuery.error}
@@ -202,42 +235,55 @@ export function StaffSection() {
               <li
                 key={member.id}
                 className={cn(
-                  "squircle flex items-center justify-between gap-4 border border-outline-variant bg-surface-container-lowest p-4",
+                  "squircle border border-outline-variant bg-surface-container-lowest p-4",
                   index % 3 === 0 && "bg-primary-container/10",
                 )}
               >
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="truncate font-medium text-on-surface">
-                      {member.displayName}
-                    </p>
-                    <span
-                      className={cn(
-                        "rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase",
-                        member.role === "OWNER"
-                          ? "bg-primary-container text-on-primary-container"
-                          : "bg-surface-container-high text-on-surface-variant",
-                      )}
-                    >
-                      {roleBadgeLabel(member.role)}
-                    </span>
+                <div className="flex items-start justify-between gap-4">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="truncate font-medium text-on-surface">
+                        {member.displayName}
+                      </p>
+                      <span
+                        className={cn(
+                          "rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase",
+                          member.role === "OWNER"
+                            ? "bg-primary-container text-on-primary-container"
+                            : "bg-surface-container-high text-on-surface-variant",
+                        )}
+                      >
+                        {roleBadgeLabel(member.role)}
+                      </span>
+                    </div>
+                    {member.email ? (
+                      <p className="truncate text-sm text-on-surface-variant">
+                        {member.email}
+                      </p>
+                    ) : null}
+                    <StaffMemberStatsPanel
+                      stats={statsByUserId[member.userId]}
+                      isLoading={statsQuery.isLoading}
+                      timeZone={timeZone}
+                      calendarSystem={calendarSystem}
+                    />
                   </div>
-                  {member.email ? (
-                    <p className="truncate text-sm text-on-surface-variant">
-                      {member.email}
-                    </p>
+                  {canRemove ? (
+                    <StaffMoreMenu
+                      disabled={removeMutation.isPending}
+                      onRemove={() => handleRemove(member)}
+                    />
                   ) : null}
                 </div>
-                {canRemove ? (
-                  <StaffMoreMenu
-                    disabled={removeMutation.isPending}
-                    onRemove={() => handleRemove(member)}
-                  />
-                ) : null}
               </li>
             );
           })}
         </ul>
+        {unattributedEntries > 0 ? (
+          <p className="text-sm text-on-surface-variant">
+            Some older entries are not attributed to a staff member.
+          </p>
+        ) : null}
       </QueryState>
 
       <RegisterStaffModal

@@ -160,6 +160,32 @@ export function anchorBsParts(
   return adDateKeyToBs(anchorKey);
 }
 
+export function bsViewPartsFromDateKey(
+  dateKey: string,
+): { year: number; month: number } | null {
+  const bs = adDateKeyToBs(dateKey);
+  if (!bs) return null;
+  return { year: bs.year, month: bs.month };
+}
+
+export function todayBsViewParts(
+  timeZone: string,
+  now: Date = new Date(),
+): { year: number; month: number } | null {
+  return bsViewPartsFromDateKey(businessTodayDateKey(timeZone, now));
+}
+
+export function resolveBsViewParts(
+  anchorDate: Date,
+  timeZone: string,
+): { year: number; month: number } {
+  const anchorKey = dateKeyInTimeZone(anchorDate.toISOString(), timeZone);
+  return (
+    bsViewPartsFromDateKey(anchorKey) ??
+    todayBsViewParts(timeZone) ?? { year: 2080, month: 1 }
+  );
+}
+
 export function calendarCellsForMonth(viewMonth: Date): Date[] {
   const monthStart = startOfMonth(viewMonth);
   const monthEnd = endOfMonth(viewMonth);

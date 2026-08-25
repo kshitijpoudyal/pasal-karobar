@@ -1,10 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { format, parseISO } from "date-fns";
 
+import type { CalendarSystem } from "@/constants/calendar-system";
 import type { MonthDayHeatmap } from "@/services/dashboard-summary";
 import { useAmountFormat } from "@/hooks/use-amount-format";
+import { useBusinessDateSettings } from "@/hooks/use-business-date-settings";
+import { formatDateKeyForDisplay } from "@/utils/format-date-key";
 import { cn } from "@/lib/utils";
 
 type HeatmapMetric = "visits" | "revenue";
@@ -16,6 +18,7 @@ type MonthDayHeatmapCardProps = {
 };
 
 export function MonthDayHeatmapCard({ heatmap }: MonthDayHeatmapCardProps) {
+  const { calendarSystem } = useBusinessDateSettings();
   const [metric, setMetric] = useState<HeatmapMetric>("visits");
 
   const { maxValue, peakDateKey, hasActivity } = useMemo(() => {
@@ -95,6 +98,7 @@ export function MonthDayHeatmapCard({ heatmap }: MonthDayHeatmapCardProps) {
                 metric={metric}
                 maxValue={maxValue}
                 isPeak={day.inMonth && day.dateKey === peakDateKey}
+                calendarSystem={calendarSystem}
               />
             ))}
           </div>
@@ -134,11 +138,13 @@ function HeatmapCell({
   metric,
   maxValue,
   isPeak,
+  calendarSystem,
 }: {
   day: MonthDayHeatmap["days"][number];
   metric: HeatmapMetric;
   maxValue: number;
   isPeak: boolean;
+  calendarSystem: CalendarSystem;
 }) {
   const { formatCompactNpr } = useAmountFormat();
 
@@ -148,7 +154,7 @@ function HeatmapCell({
 
   const value = metric === "visits" ? day.visitCount : day.revenue;
   const intensity = value / maxValue;
-  const labelDate = format(parseISO(day.dateKey), "MMM d, yyyy");
+  const labelDate = formatDateKeyForDisplay(day.dateKey, calendarSystem, "long");
   const customerLabel =
     day.visitCount === 1 ? "1 customer" : `${day.visitCount} customers`;
   const ariaLabel = `${labelDate}: ${customerLabel}, ${formatCompactNpr(day.revenue)} income`;

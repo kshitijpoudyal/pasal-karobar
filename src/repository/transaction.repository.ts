@@ -33,6 +33,21 @@ export type IncomeSummaryFilters = {
   toDateExclusive?: string;
 };
 
+export type StaffAttributionRow = {
+  id: string;
+  recorded_by_user_id: string | null;
+  type: TransactionType;
+  total: number;
+  tip: number;
+  customer_id: string | null;
+  transaction_date: string;
+};
+
+export type StaffAttributionFilters = {
+  fromDate?: string;
+  toDate?: string;
+};
+
 /** Columns needed for list views (avoids select("*") overhead on wide rows). */
 const TRANSACTION_LIST_COLUMNS =
   "id, business_id, type, service_id, expense_category_id, customer_id, recorded_by_user_id, subtotal, tip, total, payment_method, note, transaction_date, created_at, updated_at" as const;
@@ -74,6 +89,30 @@ export class TransactionRepository {
 
     if (error) mapRepositoryError(error);
     return (data ?? []) as Transaction[];
+  }
+
+  async listStaffAttributionByBusinessId(
+    businessId: string,
+    filters: StaffAttributionFilters = {},
+  ): Promise<StaffAttributionRow[]> {
+    let query = this.supabase
+      .from("transactions")
+      .select(
+        "id, recorded_by_user_id, type, total, tip, customer_id, transaction_date",
+      )
+      .eq("business_id", businessId);
+
+    if (filters.fromDate) {
+      query = query.gte("transaction_date", filters.fromDate);
+    }
+    if (filters.toDate) {
+      query = query.lte("transaction_date", filters.toDate);
+    }
+
+    const { data, error } = await query;
+
+    if (error) mapRepositoryError(error);
+    return (data ?? []) as StaffAttributionRow[];
   }
 
   async listIncomeSummaryByBusinessId(
