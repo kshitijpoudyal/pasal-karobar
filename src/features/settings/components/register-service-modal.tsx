@@ -1,18 +1,21 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useEffect, useId } from "react";
+import { useId } from "react";
 import type { UseFormReturn } from "react-hook-form";
 
+import { Button } from "@/components/ui/button";
 import { ServiceIconPicker } from "@/features/settings/components/service-icon-picker";
 import type { RegisterServiceFormValues } from "@/features/settings/hooks/use-service-catalog-section";
+import { useBackdropDismiss, useEscapeKey } from "@/hooks/use-modal-dismiss";
+import { usePresence } from "@/hooks/use-presence";
 import { cn } from "@/lib/utils";
 
 const FIELD_LABEL =
   "block text-xs font-semibold tracking-wider text-on-surface-variant uppercase";
 
 const FIELD_INPUT =
-  "font-body w-full border-none bg-surface-container-low py-3 text-base text-on-surface transition-all placeholder:text-on-surface-variant/50 focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary focus:outline-none rounded-squircle-sm px-4";
+  "font-body w-full border-none bg-surface-container-low py-3 text-base text-on-surface transition-[background-color,box-shadow] placeholder:text-on-surface-variant/50 focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary focus:outline-none rounded-squircle-sm px-4";
 
 type RegisterServiceModalProps = {
   open: boolean;
@@ -50,29 +53,25 @@ export function RegisterServiceModal({
     formState: { errors },
   } = form;
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+  useEscapeKey(open, onClose);
+  const backdropDismiss = useBackdropDismiss(onClose);
+  const { isRendered, isClosing } = usePresence(open);
 
-  if (!open) return null;
+  if (!isRendered) return null;
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
+      className="modal-overlay fixed inset-0 z-[100] flex items-center justify-center p-4"
       role="presentation"
-      onClick={onClose}
+      data-closing={isClosing}
+      {...backdropDismiss}
     >
       <div
         role="dialog"
         aria-modal="true"
+        data-closing={isClosing}
         aria-labelledby={titleId}
-        className="flex w-full max-w-lg flex-col overflow-hidden rounded-squircle bg-surface-container-lowest shadow-2xl"
-        onClick={(event) => event.stopPropagation()}
+        className="dialog-panel flex max-h-full w-full max-w-lg flex-col overflow-y-auto overscroll-contain rounded-squircle bg-surface-container-lowest shadow-2xl"
       >
         <header className="flex items-center justify-between border-b border-surface-container-high px-8 pt-8 pb-6">
           <h2
@@ -154,21 +153,13 @@ export function RegisterServiceModal({
             ) : null}
           </div>
 
-          <footer className="flex flex-wrap gap-4 px-8 pb-8">
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="rounded-squircle bg-primary-container px-8 py-3 font-medium text-white transition-colors hover:bg-primary-container/90 focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:outline-none disabled:opacity-60"
-            >
-              {isSubmitting ? submittingLabel : submitLabel}
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-squircle border border-outline-variant bg-transparent px-8 py-3 font-medium text-on-surface transition-colors hover:bg-surface-container-low focus:ring-2 focus:ring-outline focus:ring-offset-2 focus:outline-none"
-            >
+          <footer className="flex flex-wrap justify-end gap-3 px-8 pb-8">
+            <Button type="button" variant="secondary" size="cta" onClick={onClose}>
               Cancel
-            </button>
+            </Button>
+            <Button type="submit" variant="primary" size="cta" disabled={isSubmitting}>
+              {isSubmitting ? submittingLabel : submitLabel}
+            </Button>
           </footer>
         </form>
       </div>

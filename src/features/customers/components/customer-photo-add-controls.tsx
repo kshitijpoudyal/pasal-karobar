@@ -178,7 +178,7 @@ export function CustomerPhotoAddControls({
         className={cn(
           "flex size-full flex-col items-center justify-center gap-2 rounded-[24px]",
           "border-2 border-dashed border-outline-variant bg-surface-container-low",
-          "text-on-surface-variant transition-all hover:border-primary-container hover:bg-surface-container",
+          "text-on-surface-variant transition-colors hover:border-primary-container hover:bg-surface-container",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-offset-2",
           inactive && "opacity-60",
           tileClassName,

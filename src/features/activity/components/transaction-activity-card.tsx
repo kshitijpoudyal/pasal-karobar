@@ -74,7 +74,7 @@ function ActivityItemMoreMenu({
         aria-label="More options"
         onClick={() => setOpen((value) => !value)}
         className={cn(
-          "rounded-full p-2 text-on-surface-variant transition-all hover:bg-surface-container-high/40",
+          "rounded-full p-2 text-on-surface-variant transition-colors hover:bg-surface-container-high/40",
           triggerClassName,
         )}
       >
@@ -205,7 +205,7 @@ export const TransactionActivityCard = memo(function TransactionActivityCard({
       {/* Desktop / tablet */}
       <div
         className={cn(
-          "glass-card group relative hidden min-w-0 flex-col justify-between gap-3 rounded-2xl p-4 transition-all duration-300 lg:flex lg:flex-row lg:items-center lg:gap-5 lg:p-5",
+          "glass-card group relative hidden min-w-0 flex-col justify-between gap-3 rounded-2xl p-4 lg:flex lg:flex-row lg:items-center lg:gap-5 lg:p-5",
           "border-l-4",
           borderClassName,
         )}

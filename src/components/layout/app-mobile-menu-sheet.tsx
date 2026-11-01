@@ -7,6 +7,8 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { PwaInstallCard } from "@/components/pwa/pwa-install-card";
+import { useEscapeKey } from "@/hooks/use-modal-dismiss";
+import { usePresence } from "@/hooks/use-presence";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
 import { useActiveMember } from "@/providers/active-member-provider";
@@ -21,8 +23,10 @@ export function AppMobileMenuSheet({ open, onClose }: AppMobileMenuSheetProps) {
   const { signOut } = useAuth();
   const { isOwner } = useActiveMember();
   const [signingOut, setSigningOut] = useState(false);
+  useEscapeKey(open, onClose);
+  const { isRendered, isClosing } = usePresence(open);
 
-  if (!open) return null;
+  if (!isRendered) return null;
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -35,10 +39,14 @@ export function AppMobileMenuSheet({ open, onClose }: AppMobileMenuSheetProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-[60] lg:hidden" role="presentation">
+    <div
+      className="group/menu fixed inset-0 z-[60] data-[closing=true]:pointer-events-none lg:hidden"
+      role="presentation"
+      data-closing={isClosing}
+    >
       <button
         type="button"
-        className="absolute inset-0 bg-surface/50 backdrop-blur-sm"
+        className="absolute inset-0 animate-[scrimIn_200ms_ease-out] bg-surface/50 backdrop-blur-sm transition-opacity duration-200 group-data-[closing=true]/menu:opacity-0"
         aria-label="Close menu"
         onClick={onClose}
       />
@@ -48,7 +56,8 @@ export function AppMobileMenuSheet({ open, onClose }: AppMobileMenuSheetProps) {
         aria-label="More"
         className={cn(
           "absolute top-0 left-0 h-full w-[min(100%,20rem)] bg-surface-container-lowest shadow-natural-ink",
-          "animate-[slideInLeft_0.25s_ease-out]",
+          "animate-[slideInLeft_0.3s_cubic-bezier(0.32,0.72,0,1)] transition-[translate,opacity] duration-[240ms] ease-[cubic-bezier(0.32,0.72,0,1)]",
+          "group-data-[closing=true]/menu:-translate-x-full motion-reduce:group-data-[closing=true]/menu:translate-x-0 motion-reduce:group-data-[closing=true]/menu:opacity-0",
         )}
       >
         <div className="flex items-center justify-between border-b border-surface-container-high px-5 py-4">

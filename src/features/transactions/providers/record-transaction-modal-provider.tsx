@@ -56,12 +56,8 @@ export function RecordTransactionModalProvider({ children }: { children: ReactNo
     setOpen(true);
   }, []);
 
-  const closeModal = useCallback(() => {
-    setOpen(false);
-    setInitialCustomerPhone(null);
-    setInitialCustomerName(null);
-    setEditPrefill(null);
-  }, []);
+  // Prefill is replaced on the next open; keeping it lets the modal exit unchanged.
+  const closeModal = useCallback(() => setOpen(false), []);
 
   const value = useMemo(
     () => ({ open, openModal, closeModal }),

@@ -70,7 +70,7 @@ export function PerformanceTrajectoryCard({
                   <div className="relative flex h-full w-1/2 max-w-8 flex-col justify-end">
                     <div
                       className={cn(
-                        "squircle w-full min-h-[4px] rounded-b-none bg-primary transition-all",
+                        "squircle w-full min-h-[4px] rounded-b-none bg-primary transition-[height]",
                         isPeak && "ring-2 ring-primary/30",
                       )}
                       style={{
@@ -86,7 +86,7 @@ export function PerformanceTrajectoryCard({
                   </div>
                   <div className="flex h-full w-1/2 max-w-8 flex-col justify-end">
                     <div
-                      className="squircle w-full min-h-[4px] rounded-b-none bg-surface-container-highest transition-all"
+                      className="squircle w-full min-h-[4px] rounded-b-none bg-surface-container-highest transition-[height]"
                       style={{
                         height: `${Math.max(expenseHeight, point.expense > 0 ? 4 : 0)}%`,
                       }}

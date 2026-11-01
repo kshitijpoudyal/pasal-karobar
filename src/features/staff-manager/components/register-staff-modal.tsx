@@ -1,16 +1,18 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import { Eye, EyeOff, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { useBackdropDismiss, useEscapeKey } from "@/hooks/use-modal-dismiss";
+import { usePresence } from "@/hooks/use-presence";
 import { cn } from "@/lib/utils";
 
 const FIELD_LABEL =
   "block text-xs font-semibold tracking-wider text-on-surface-variant uppercase";
 
 const FIELD_INPUT =
-  "font-body w-full border-none bg-surface-container-low py-3 text-base text-on-surface transition-all placeholder:text-on-surface-variant/50 focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary focus:outline-none rounded-squircle-sm px-4";
+  "font-body w-full border-none bg-surface-container-low py-3 text-base text-on-surface transition-[background-color,box-shadow] placeholder:text-on-surface-variant/50 focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary focus:outline-none rounded-squircle-sm px-4";
 
 type RegisterStaffModalProps = {
   open: boolean;
@@ -45,16 +47,11 @@ export function RegisterStaffModal({
   const passwordFieldId = useId();
   const [showPassword, setShowPassword] = useState(false);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+  useEscapeKey(open, onClose);
+  const backdropDismiss = useBackdropDismiss(onClose);
+  const { isRendered, isClosing } = usePresence(open);
 
-  if (!open) return null;
+  if (!isRendered) return null;
 
   const canSubmit =
     displayName.trim().length > 0 &&
@@ -64,16 +61,17 @@ export function RegisterStaffModal({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
+      className="modal-overlay fixed inset-0 z-[100] flex items-center justify-center p-4"
       role="presentation"
-      onClick={onClose}
+      data-closing={isClosing}
+      {...backdropDismiss}
     >
       <div
         role="dialog"
         aria-modal="true"
+        data-closing={isClosing}
         aria-labelledby={titleId}
-        className="flex w-full max-w-lg flex-col overflow-hidden rounded-squircle bg-surface-container-lowest shadow-2xl"
-        onClick={(event) => event.stopPropagation()}
+        className="dialog-panel flex max-h-full w-full max-w-lg flex-col overflow-y-auto overscroll-contain rounded-squircle bg-surface-container-lowest shadow-2xl"
       >
         <header className="flex items-center justify-between border-b border-surface-container-high px-8 pt-8 pb-6">
           <h2
@@ -169,10 +167,10 @@ export function RegisterStaffModal({
           </div>
 
           <footer className="flex justify-end gap-3 border-t border-surface-container-high px-8 py-6">
-            <Button type="button" variant="secondary" onClick={onClose}>
+            <Button type="button" variant="secondary" size="cta" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" variant="primary" disabled={!canSubmit}>
+            <Button type="submit" variant="primary" size="cta" disabled={!canSubmit}>
               {isSubmitting ? "Creating…" : "Register staff"}
             </Button>
           </footer>

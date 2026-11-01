@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 
 import { useCustomersQuery } from "@/hooks/queries/use-customer-queries";
 import { useActiveBusiness } from "@/providers/business-provider";
@@ -157,6 +157,24 @@ export function CustomerPhoneAutocomplete({
     setOpen(false);
   }
 
+  function handleSuggestionKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (!showList) return;
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setActiveIndex((i) => (i + 1) % suggestions.length);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setActiveIndex((i) => (i - 1 + suggestions.length) % suggestions.length);
+    } else if (event.key === "Enter" && suggestions[activeIndex]) {
+      event.preventDefault();
+      applyCustomer(suggestions[activeIndex]!);
+    } else if (event.key === "Escape") {
+      // Close only the suggestions, not the surrounding modal.
+      event.preventDefault();
+      setOpen(false);
+    }
+  }
+
   function syncNameFromPhone(rawPhone: string) {
     if (!onNameChange) return;
     const match = findCustomerByPhoneDigits(customers, rawPhone);
@@ -195,21 +213,7 @@ export function CustomerPhoneAutocomplete({
         value={value}
         onChange={(event) => handlePhoneChange(event.target.value)}
         onFocus={() => setOpen(true)}
-        onKeyDown={(event) => {
-          if (!showList) return;
-          if (event.key === "ArrowDown") {
-            event.preventDefault();
-            setActiveIndex((i) => (i + 1) % suggestions.length);
-          } else if (event.key === "ArrowUp") {
-            event.preventDefault();
-            setActiveIndex((i) => (i - 1 + suggestions.length) % suggestions.length);
-          } else if (event.key === "Enter" && suggestions[activeIndex]) {
-            event.preventDefault();
-            applyCustomer(suggestions[activeIndex]!);
-          } else if (event.key === "Escape") {
-            setOpen(false);
-          }
-        }}
+        onKeyDown={handleSuggestionKeyDown}
         className={cn(
           variant === "embedded" ? EMBEDDED_INPUT_CLASS : DEFAULT_INPUT_CLASS,
           inputClassName,
@@ -240,21 +244,7 @@ export function CustomerPhoneAutocomplete({
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}
-          onKeyDown={(event) => {
-            if (!showList) return;
-            if (event.key === "ArrowDown") {
-              event.preventDefault();
-              setActiveIndex((i) => (i + 1) % suggestions.length);
-            } else if (event.key === "ArrowUp") {
-              event.preventDefault();
-              setActiveIndex((i) => (i - 1 + suggestions.length) % suggestions.length);
-            } else if (event.key === "Enter" && suggestions[activeIndex]) {
-              event.preventDefault();
-              applyCustomer(suggestions[activeIndex]!);
-            } else if (event.key === "Escape") {
-              setOpen(false);
-            }
-          }}
+          onKeyDown={handleSuggestionKeyDown}
           className={DEFAULT_INPUT_CLASS}
         />
       </div>

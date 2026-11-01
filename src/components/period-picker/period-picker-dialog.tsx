@@ -43,6 +43,7 @@ import {
   YEARS_PER_PAGE,
 } from "@/components/period-picker/period-picker-utils";
 import type { CalendarSystem } from "@/constants/calendar-system";
+import { useEscapeKey } from "@/hooks/use-modal-dismiss";
 import {
   DEFAULT_BUSINESS_TIMEZONE,
   businessTodayDateKey,
@@ -52,7 +53,6 @@ import { clampAnchorToDataBounds } from "@/utils/date-ranges";
 import {
   bsDateToAnchorDate,
   bsMonthLabel,
-  bsMonthOptions,
   calendarCellsForBsMonth,
   isNepaliCalendarReady,
   preloadNepaliCalendar,
@@ -436,7 +436,9 @@ function YearPickerBody({
 
 function BsCalendarLoading() {
   return (
-    <p className="py-8 text-center text-sm text-on-surface-variant">Loading calendar…</p>
+    <p className="py-8 text-center text-sm text-on-surface-variant">
+      Loading calendar…
+    </p>
   );
 }
 
@@ -570,88 +572,6 @@ function BsDayWeekPickerBody({
             );
           })}
         </div>
-      </div>
-    </>
-  );
-}
-
-function BsMonthPickerBody({
-  anchorDate,
-  viewBsYear,
-  setViewBsYear,
-  minSelectableDate,
-  timeZone,
-  onSelect,
-}: {
-  anchorDate: Date;
-  viewBsYear: number;
-  setViewBsYear: (year: number) => void;
-  minSelectableDate: Date | null;
-  timeZone: string;
-  onSelect: (date: Date) => void;
-}) {
-  const anchorBs = anchorBsParts(anchorDate, timeZone);
-  const months = bsMonthOptions();
-
-  return (
-    <>
-      <div className="flex items-center justify-between border-b border-surface-container pb-3">
-        <button
-          type="button"
-          aria-label="Previous year"
-          disabled={isBeforeEarliestBsYear(viewBsYear, minSelectableDate, timeZone)}
-          onClick={() => setViewBsYear(viewBsYear - 1)}
-          className="rounded-full p-0.5 text-on-surface-variant transition-colors hover:text-primary disabled:opacity-30"
-        >
-          <ChevronLeft className="size-5" strokeWidth={1.75} />
-        </button>
-        <h2 className="font-headline text-lg font-medium text-primary">{viewBsYear}</h2>
-        <button
-          type="button"
-          aria-label="Next year"
-          disabled={isFutureBsYear(viewBsYear, timeZone)}
-          onClick={() => setViewBsYear(viewBsYear + 1)}
-          className="rounded-full p-1 text-on-surface-variant transition-colors hover:text-primary disabled:opacity-30"
-        >
-          <ChevronRight className="size-5" strokeWidth={1.75} />
-        </button>
-      </div>
-
-      <div className="grid grid-cols-3 gap-x-2 gap-y-3">
-        {months.map(({ value, label }) => {
-          const selected = anchorBs?.year === viewBsYear && anchorBs.month === value;
-          const disabled =
-            isFutureBsMonth(viewBsYear, value, timeZone) ||
-            isBeforeEarliestBsMonth(viewBsYear, value, minSelectableDate, timeZone);
-          return (
-            <button
-              key={value}
-              type="button"
-              disabled={disabled}
-              onClick={() => {
-                const anchor = bsDateToAnchorDate(viewBsYear, value, 1, timeZone);
-                if (!anchor) return;
-                onSelect(
-                  clampAnchorToDataBounds(
-                    anchor,
-                    minSelectableDate,
-                    new Date(),
-                    timeZone,
-                  ),
-                );
-              }}
-              className={cn(
-                "rounded-lg py-1.5 text-center text-sm transition-colors",
-                selected
-                  ? "bg-primary-container text-on-primary shadow-sm"
-                  : "text-on-surface-variant hover:bg-surface-container hover:text-primary",
-                disabled && "opacity-40",
-              )}
-            >
-              {label}
-            </button>
-          );
-        })}
       </div>
     </>
   );
@@ -819,14 +739,7 @@ export function PeriodPickerDialog({
     }
   }, [open, anchorDate, timeZone, useBs, bsCalendarReady]);
 
-  useEffect(() => {
-    if (!open) return;
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+  useEscapeKey(open, onClose);
 
   if (!open || typeof document === "undefined") return null;
 

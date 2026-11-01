@@ -180,7 +180,7 @@ function CustomerActivityCard({
             onSelect();
           }
         }}
-        className="glass-card group relative hidden min-w-0 cursor-pointer flex-col justify-between gap-3 rounded-2xl border-l-4 border-l-secondary p-4 transition-all duration-300 lg:flex lg:flex-row lg:items-center lg:gap-5 lg:p-5"
+        className="glass-card group relative hidden min-w-0 cursor-pointer flex-col justify-between gap-3 rounded-2xl border-l-4 border-l-secondary p-4 transition-colors hover:bg-surface-container-low lg:flex lg:flex-row lg:items-center lg:gap-5 lg:p-5"
       >
         <div className="flex min-w-0 items-center gap-4">
           <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-secondary-container text-on-secondary-container lg:size-12">

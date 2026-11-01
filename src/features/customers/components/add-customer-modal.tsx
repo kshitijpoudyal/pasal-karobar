@@ -11,6 +11,9 @@ import {
 import { CustomerPhoneAutocomplete } from "@/features/transactions/components/customer-phone-autocomplete";
 import { useUploadCustomerPhotoMutation } from "@/hooks/queries/use-customer-photo-queries";
 import { useCreateCustomerMutation } from "@/hooks/queries/use-customer-queries";
+import { useBackdropDismiss, useEscapeKey } from "@/hooks/use-modal-dismiss";
+import { usePresence } from "@/hooks/use-presence";
+import { BELOW_DESKTOP_QUERY, useSheetDrag } from "@/hooks/use-sheet-drag";
 import { useConnectivity } from "@/providers/connectivity-provider";
 import {
   CustomerDuplicateError,
@@ -52,17 +55,8 @@ export function AddCustomerModal({
   const { isOnline } = useConnectivity();
 
   useEffect(() => {
-    if (!open) {
-      setPhone("");
-      setName("");
-      setNote("");
-      setFormError(null);
-      setPendingPhotos((prev) => {
-        revokePendingPhotoUrls(prev);
-        return [];
-      });
-      return;
-    }
+    // Reset on open, not close, so the form stays intact during the exit animation.
+    if (!open) return;
     setPhone("");
     setName("");
     setNote("");
@@ -73,16 +67,26 @@ export function AddCustomerModal({
     });
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+  useEscapeKey(open, onClose);
+  const backdropDismiss = useBackdropDismiss(onClose);
+  const { isRendered, isClosing } = usePresence(open);
+  const { sheetRef, handleProps } = useSheetDrag({
+    open,
+    onDismiss: onClose,
+    activeQuery: BELOW_DESKTOP_QUERY,
+  });
 
-  if (!open) return null;
+  // Release photo previews once the exit animation has finished.
+  useEffect(() => {
+    if (isRendered) return;
+    setPendingPhotos((prev) => {
+      if (prev.length === 0) return prev;
+      revokePendingPhotoUrls(prev);
+      return [];
+    });
+  }, [isRendered]);
+
+  if (!isRendered) return null;
 
   async function handleSubmit() {
     if (!isOnline) {
@@ -135,26 +139,35 @@ export function AddCustomerModal({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-end justify-center bg-black/40 backdrop-blur-sm lg:items-center lg:bg-black/30 lg:p-8 lg:frosted-vellum"
+      className="modal-overlay fixed inset-0 z-[100] flex items-end justify-center lg:items-center lg:p-8"
       role="presentation"
-      onClick={onClose}
+      data-closing={isClosing}
+      {...backdropDismiss}
     >
       <div
+        ref={sheetRef}
         role="dialog"
         aria-modal="true"
+        data-closing={isClosing}
+        data-desktop="dialog"
         aria-labelledby={titleId}
         className={cn(
           "flex w-full max-w-2xl flex-col overflow-hidden bg-surface-bright shadow-[0_24px_48px_-12px_rgba(0,0,0,0.1)]",
-          "max-h-[92dvh] animate-[slideUpSheet_0.3s_ease-out] rounded-t-[32px] pb-[env(safe-area-inset-bottom)]",
-          "lg:max-h-[90vh] lg:squircle lg:animate-none lg:rounded-[24px] lg:pb-0",
+          "sheet-panel max-h-[92dvh] rounded-t-[32px] pb-[env(safe-area-inset-bottom)]",
+          "lg:max-h-[90vh] lg:squircle lg:rounded-[24px] lg:pb-0",
         )}
-        onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex justify-center pt-3 pb-1 lg:hidden">
+        <div
+          className="flex cursor-grab touch-none justify-center pt-3 pb-1 lg:hidden"
+          {...handleProps}
+        >
           <div className="h-1.5 w-12 rounded-full bg-outline-variant/50" aria-hidden />
         </div>
 
-        <div className="shrink-0 px-6 pt-2 pb-4 lg:px-8 lg:pt-8 lg:pb-6">
+        <div
+          className="shrink-0 touch-none px-6 pt-2 pb-4 lg:touch-auto lg:px-8 lg:pt-8 lg:pb-6"
+          {...handleProps}
+        >
           <header className="flex items-center justify-between">
             <h2
               id={titleId}
@@ -229,7 +242,7 @@ export function AddCustomerModal({
             type="button"
             disabled={!canSubmit}
             onClick={() => void handleSubmit()}
-            className="font-headline deep-indigo-gradient squircle flex h-16 w-full items-center justify-center gap-3 text-xl font-medium tracking-wide text-white shadow-lg transition-all hover:brightness-110 hover:shadow-xl active:scale-[0.98] disabled:opacity-60"
+            className="font-headline deep-indigo-gradient squircle flex h-16 w-full items-center justify-center gap-3 text-xl font-medium tracking-wide text-white shadow-lg transition-[filter,box-shadow,scale,opacity] hover:brightness-110 hover:shadow-xl active:scale-[0.98] disabled:opacity-60"
           >
             {isSaving || createMutation.isPending ? (
               <>

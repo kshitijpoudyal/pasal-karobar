@@ -64,7 +64,7 @@ function StaffMoreMenu({ onRemove, disabled = false }: StaffMoreMenuProps) {
         aria-label="More options"
         disabled={disabled}
         onClick={() => setOpen((value) => !value)}
-        className="rounded-full p-1.5 text-on-surface-variant transition-all hover:bg-surface-container-high/40 disabled:opacity-50"
+        className="rounded-full p-1.5 text-on-surface-variant transition-colors hover:bg-surface-container-high/40 disabled:opacity-50"
       >
         <MoreVertical className="size-4" strokeWidth={1.75} />
       </button>
@@ -145,7 +145,9 @@ export function StaffSection() {
       });
       closeModal();
     } catch (error) {
-      setFormError(error instanceof Error ? error.message : "Could not register staff.");
+      setFormError(
+        error instanceof Error ? error.message : "Could not register staff.",
+      );
     }
   }
 
@@ -185,8 +187,8 @@ export function StaffSection() {
               Team members
             </h3>
             <p className="mt-1 text-sm text-on-surface-variant">
-              Register staff with their own login. They share shop data; each entry
-              is attributed to whoever is signed in.
+              Register staff with their own login. They share shop data; each entry is
+              attributed to whoever is signed in.
             </p>
           </div>
         </div>

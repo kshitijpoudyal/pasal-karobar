@@ -23,7 +23,7 @@ function AppLogoMark({ className }: { className?: string }) {
 }
 
 const inputClassName =
-  "login-input w-full rounded-xl border-none bg-surface-container-highest px-6 py-4 font-body-md text-on-surface outline-none transition-all duration-300 placeholder:text-outline-variant focus:ring-1 focus:ring-primary login-input-ink-focus";
+  "login-input w-full rounded-xl border-none bg-surface-container-highest px-6 py-4 font-body-md text-on-surface outline-none transition-[background-color,box-shadow] duration-300 placeholder:text-outline-variant focus:ring-1 focus:ring-primary login-input-ink-focus";
 
 export function LoginScreen() {
   const { register, onSubmit, errors, isSubmitting, authError, mode, setMode } =
@@ -138,7 +138,7 @@ export function LoginScreen() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="font-headline flex w-full items-center justify-center gap-3 rounded-full bg-primary py-5 text-[20px] font-medium text-on-primary shadow-lg transition-all duration-500 hover:bg-primary-container hover:text-on-primary-container hover:shadow-xl active:scale-[0.98] disabled:opacity-70"
+                className="font-headline flex w-full items-center justify-center gap-3 rounded-full bg-primary py-5 text-[20px] font-medium text-on-primary shadow-lg transition-[color,background-color,box-shadow,scale] duration-200 hover:bg-primary-container hover:text-on-primary-container hover:shadow-xl active:scale-[0.98] disabled:opacity-70"
               >
                 <span>
                   {isSubmitting
@@ -158,7 +158,7 @@ export function LoginScreen() {
                     Already have an account?{" "}
                     <button
                       type="button"
-                      className="border-b border-primary/20 font-medium text-primary transition-all hover:border-primary"
+                      className="border-b border-primary/20 font-medium text-primary transition-colors hover:border-primary"
                       onClick={() => setMode("signIn")}
                     >
                       Sign in
@@ -169,7 +169,7 @@ export function LoginScreen() {
                     Shop owner?{" "}
                     <button
                       type="button"
-                      className="border-b border-primary/20 font-medium text-primary transition-all hover:border-primary"
+                      className="border-b border-primary/20 font-medium text-primary transition-colors hover:border-primary"
                       onClick={() => setMode("signUp")}
                     >
                       Create account

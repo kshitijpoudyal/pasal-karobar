@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 const NAV_ITEMS = [
   { href: "/", label: "Dashboard", icon: LayoutGrid, match: "exact" as const },
   { href: "/activity", label: "Activity", icon: Receipt, match: "prefix" as const },
-  { href: "/customers", label: "Customer", icon: Users, match: "prefix" as const },
+  { href: "/customers", label: "Customers", icon: Users, match: "prefix" as const },
   { href: "/settings", label: "Settings", icon: Settings, match: "prefix" as const },
 ] as const;
 
@@ -30,7 +30,7 @@ function NavTab({
     <Link
       href={href}
       className={cn(
-        "flex min-w-0 flex-col items-center justify-center px-1 py-2 transition-all active:scale-90 sm:px-2",
+        "flex min-w-0 flex-col items-center justify-center px-1 py-2 transition-[color,scale] active:scale-90 sm:px-2",
         active
           ? "text-on-primary-container"
           : "text-on-surface-variant hover:text-on-surface",
@@ -44,7 +44,7 @@ function NavTab({
       >
         <Icon className="size-5 sm:size-6" strokeWidth={active ? 2.25 : 1.75} />
       </span>
-      <span className="text-label-sm max-w-[3.5rem] truncate text-[9px] sm:max-w-none sm:text-[11px]">
+      <span className="text-label-sm max-w-full truncate text-[10px] sm:text-[11px]">
         {label}
       </span>
     </Link>

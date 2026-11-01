@@ -16,7 +16,7 @@ type ExpenseCategoryTileProps = {
 
 function ExpenseCategoryTile({ title, subtitle, icon }: ExpenseCategoryTileProps) {
   return (
-    <div className="squircle group flex cursor-pointer items-center gap-4 bg-surface-container-low p-5 transition-all hover:bg-surface-container-high">
+    <div className="squircle group flex cursor-pointer items-center gap-4 bg-surface-container-low p-5 transition-colors hover:bg-surface-container-high">
       <div className="squircle flex size-12 items-center justify-center transition-transform group-hover:scale-105">
         {icon}
       </div>
@@ -117,7 +117,7 @@ export function ExpenseTaxonomySection() {
             onClick={() => setShowForm(true)}
             className="squircle group flex h-auto items-center justify-start gap-4 border-2 border-dashed border-outline-variant bg-surface-container-high p-5 hover:border-primary hover:bg-primary-container/20"
           >
-            <div className="squircle flex size-12 items-center justify-center bg-surface-container-highest text-on-surface-variant transition-all group-hover:bg-primary group-hover:text-on-primary">
+            <div className="squircle flex size-12 items-center justify-center bg-surface-container-highest text-on-surface-variant transition-colors group-hover:bg-primary group-hover:text-on-primary">
               <Plus className="size-6" strokeWidth={2} />
             </div>
             <p className="font-semibold text-on-surface-variant transition-colors group-hover:text-primary">

@@ -35,18 +35,21 @@ type ActiveConfirmState = ConfirmDrawerRequest & {
 
 export function ConfirmDrawerProvider({ children }: { children: ReactNode }) {
   const [active, setActive] = useState<ActiveConfirmState | null>(null);
+  // Last request stays rendered while the drawer plays its exit animation.
+  const [isOpen, setIsOpen] = useState(false);
   const resolveRef = useRef<((confirmed: boolean) => void) | null>(null);
 
   const close = useCallback((confirmed: boolean) => {
     resolveRef.current?.(confirmed);
     resolveRef.current = null;
-    setActive(null);
+    setIsOpen(false);
   }, []);
 
   const confirm = useCallback((request: ConfirmDrawerRequest) => {
     return new Promise<boolean>((resolve) => {
       resolveRef.current = resolve;
       setActive({ ...request, isConfirming: false });
+      setIsOpen(true);
     });
   }, []);
 
@@ -66,7 +69,7 @@ export function ConfirmDrawerProvider({ children }: { children: ReactNode }) {
       {children}
       {active ? (
         <ConfirmDrawer
-          open
+          open={isOpen}
           title={active.title}
           description={active.description}
           confirmLabel={active.confirmLabel}

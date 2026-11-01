@@ -39,7 +39,7 @@ export function useRecordTransactionSubmit(
   const categoriesQuery = useExpenseCategoriesQuery(businessId);
   const customersQuery = useCustomersQuery(businessId);
   const createMutation = useCreateTransactionMutation(businessId);
-  const updateMutation = useUpdateTransactionMutation(businessId);
+  const updateMutation = useUpdateTransactionMutation();
   const isEditing = Boolean(editingTransactionId);
 
   function resolveOptimisticCustomerId(phoneRaw?: string): string | null {

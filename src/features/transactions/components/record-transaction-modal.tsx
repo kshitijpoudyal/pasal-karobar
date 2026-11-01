@@ -28,6 +28,9 @@ import { useRecordTransactionSubmit } from "@/features/transactions/hooks/use-re
 import type { EditTransactionPrefill } from "@/features/transactions/providers/record-transaction-modal-provider";
 import { useActiveBusinessPaymentMethodsQuery } from "@/hooks/queries/use-business-payment-method-queries";
 import { useCustomersQuery } from "@/hooks/queries/use-customer-queries";
+import { useBackdropDismiss, useEscapeKey } from "@/hooks/use-modal-dismiss";
+import { usePresence } from "@/hooks/use-presence";
+import { BELOW_DESKTOP_QUERY, useSheetDrag } from "@/hooks/use-sheet-drag";
 import { cn } from "@/lib/utils";
 import { parseNepalPhone } from "@/utils/phone-np";
 import { parseNprAmount } from "@/utils/money";
@@ -123,20 +126,18 @@ export function RecordTransactionModal({
     });
   }, [open, paymentPickerOptions]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+  useEscapeKey(open, onClose);
+  const backdropDismiss = useBackdropDismiss(onClose);
+  const { isRendered, isClosing } = usePresence(open);
+  const { sheetRef, handleProps } = useSheetDrag({
+    open,
+    onDismiss: onClose,
+    activeQuery: BELOW_DESKTOP_QUERY,
+  });
 
   useEffect(() => {
-    if (!open) {
-      resetFormState();
-      return;
-    }
+    // Reset on open, not close, so the form stays intact during the exit animation.
+    if (!open) return;
 
     if (editingTransaction) {
       const services = servicesQuery.data ?? [];
@@ -144,7 +145,11 @@ export function RecordTransactionModal({
         setTab("income");
         setSelectedServiceIds(resolveIncomeServiceIds(editingTransaction, services));
         setPrice(String(Number(editingTransaction.subtotal)));
-        setTip(Number(editingTransaction.tip) > 0 ? String(Number(editingTransaction.tip)) : "");
+        setTip(
+          Number(editingTransaction.tip) > 0
+            ? String(Number(editingTransaction.tip))
+            : "",
+        );
         setCustomerPhone(editPrefill?.customerPhone?.trim() ?? "");
         setCustomerName(editPrefill?.customerName?.trim() ?? "");
         setExpenseAmount("");
@@ -192,7 +197,7 @@ export function RecordTransactionModal({
     }
   }, [open, editingTransaction, paymentPickerOptions]);
 
-  if (!open) return null;
+  if (!isRendered) return null;
 
   const priceNum = parseNprAmount(price);
   const tipNum = parseNprAmount(tip);
@@ -326,25 +331,34 @@ export function RecordTransactionModal({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-end justify-center bg-black/40 backdrop-blur-sm lg:items-center lg:bg-black/30 lg:p-8 lg:frosted-vellum"
+      className="modal-overlay fixed inset-0 z-[100] flex items-end justify-center lg:items-center lg:p-8"
       role="presentation"
-      onClick={onClose}
+      data-closing={isClosing}
+      {...backdropDismiss}
     >
       <div
+        ref={sheetRef}
         role="dialog"
         aria-modal="true"
+        data-closing={isClosing}
+        data-desktop="dialog"
         aria-labelledby={titleId}
         className={cn(
           "record-transaction-modal flex w-full max-w-2xl flex-col overflow-hidden bg-surface-bright shadow-[0_24px_48px_-12px_rgba(0,0,0,0.1)]",
-          "max-h-[92dvh] animate-[slideUpSheet_0.3s_ease-out] rounded-t-[32px] pb-[env(safe-area-inset-bottom)]",
-          "lg:max-h-[90vh] lg:squircle lg:animate-none lg:rounded-[24px] lg:pb-0",
+          "sheet-panel max-h-[92dvh] rounded-t-[32px] pb-[env(safe-area-inset-bottom)]",
+          "lg:max-h-[90vh] lg:squircle lg:rounded-[24px] lg:pb-0",
         )}
-        onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex justify-center pt-3 pb-1 lg:hidden">
+        <div
+          className="flex cursor-grab touch-none justify-center pt-3 pb-1 lg:hidden"
+          {...handleProps}
+        >
           <div className="h-1.5 w-12 rounded-full bg-outline-variant/50" aria-hidden />
         </div>
-        <div className="shrink-0 px-6 pt-2 pb-4 lg:px-8 lg:pt-8 lg:pb-6">
+        <div
+          className="shrink-0 touch-none px-6 pt-2 pb-4 lg:touch-auto lg:px-8 lg:pt-8 lg:pb-6"
+          {...handleProps}
+        >
           <header className="flex items-center justify-between">
             <h2
               id={titleId}
@@ -421,7 +435,7 @@ export function RecordTransactionModal({
                           type="button"
                           onClick={() => toggleService(service.id)}
                           className={cn(
-                            "service-card group shrink-0 bg-surface-container-lowest shadow-sm transition-all active:scale-95",
+                            "service-card group shrink-0 bg-surface-container-lowest shadow-sm active:scale-95",
                             "flex min-w-[9.5rem] items-center gap-3 rounded-full border border-outline-variant/80 px-4 py-3",
                             "sm:min-w-0 sm:flex-col sm:justify-center sm:squircle sm:rounded-[24px] sm:border-transparent sm:p-6 sm:hover:-translate-y-0.5 sm:hover:shadow-md",
                             isActive && "active",
@@ -500,7 +514,7 @@ export function RecordTransactionModal({
                           type="button"
                           onClick={() => fillExpense(cat.name, cat.id)}
                           className={cn(
-                            "service-card group squircle flex flex-col items-center justify-center bg-surface-container-lowest p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md active:scale-95 sm:p-6",
+                            "service-card group squircle flex flex-col items-center justify-center bg-surface-container-lowest p-5 shadow-sm hover:-translate-y-0.5 hover:shadow-md active:scale-95 sm:p-6",
                             isActive && "active",
                           )}
                         >
@@ -581,7 +595,7 @@ export function RecordTransactionModal({
             type="button"
             disabled={activeMutation.isPending}
             onClick={() => void handleSubmit()}
-            className="font-headline deep-indigo-gradient squircle flex h-16 w-full items-center justify-center gap-3 text-xl font-medium tracking-wide text-white shadow-lg transition-all hover:brightness-110 hover:shadow-xl active:scale-[0.98] disabled:opacity-60"
+            className="font-headline deep-indigo-gradient squircle flex h-16 w-full items-center justify-center gap-3 text-xl font-medium tracking-wide text-white shadow-lg transition-[filter,box-shadow,scale,opacity] hover:brightness-110 hover:shadow-xl active:scale-[0.98] disabled:opacity-60"
           >
             {isEditing ? (
               <Check className="size-6" strokeWidth={2} aria-hidden />
@@ -663,7 +677,7 @@ function CategoryFallback({
     <button
       type="button"
       onClick={onClick}
-      className="group squircle flex flex-col items-center justify-center bg-surface-container-lowest p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md active:scale-95 sm:p-6"
+      className="group squircle flex flex-col items-center justify-center bg-surface-container-lowest p-5 shadow-sm transition-[translate,scale,box-shadow] hover:-translate-y-0.5 hover:shadow-md active:scale-95 sm:p-6"
     >
       <Icon
         className="mb-3 size-9 text-outline transition-colors group-hover:text-primary sm:size-10"

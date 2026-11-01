@@ -77,7 +77,7 @@ function PaymentMethodMoreMenu({
         aria-label="More options"
         disabled={disabled}
         onClick={() => setOpen((value) => !value)}
-        className="rounded-full p-1.5 text-on-surface-variant transition-all hover:bg-surface-container-high/40 disabled:opacity-50"
+        className="rounded-full p-1.5 text-on-surface-variant transition-colors hover:bg-surface-container-high/40 disabled:opacity-50"
       >
         <MoreVertical className="size-4" strokeWidth={1.75} />
       </button>

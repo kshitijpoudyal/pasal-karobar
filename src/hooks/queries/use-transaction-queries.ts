@@ -211,7 +211,7 @@ export function useCreateTransactionMutation(businessId: string) {
   });
 }
 
-export function useUpdateTransactionMutation(businessId: string) {
+export function useUpdateTransactionMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({

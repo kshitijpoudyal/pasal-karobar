@@ -45,7 +45,7 @@ export function ServiceIconPicker<T extends FieldValues>({
                     aria-pressed={isSelected}
                     onClick={() => field.onChange(id)}
                     className={cn(
-                      "squircle flex flex-col items-center gap-1.5 bg-surface-container-low px-2 py-3 transition-all",
+                      "squircle flex flex-col items-center gap-1.5 bg-surface-container-low px-2 py-3 transition-[background-color,box-shadow]",
                       isSelected
                         ? "ring-2 ring-primary ring-offset-2 ring-offset-surface-container-lowest"
                         : "hover:bg-surface-container",

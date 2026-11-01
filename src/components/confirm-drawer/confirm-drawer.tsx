@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect, useId } from "react";
+import { useId } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useBackdropDismiss, useEscapeKey } from "@/hooks/use-modal-dismiss";
+import { usePresence } from "@/hooks/use-presence";
+import { useSheetDrag } from "@/hooks/use-sheet-drag";
 import { cn } from "@/lib/utils";
 
 export type ConfirmDrawerTone = "default" | "destructive";
@@ -33,37 +36,42 @@ export function ConfirmDrawer({
   const titleId = useId();
   const descriptionId = useId();
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !isConfirming) onCancel();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onCancel, isConfirming]);
+  const dismiss = isConfirming ? undefined : onCancel;
+  useEscapeKey(open, () => dismiss?.());
+  const backdropDismiss = useBackdropDismiss(dismiss);
+  const { isRendered, isClosing } = usePresence(open);
+  const { sheetRef, handleProps } = useSheetDrag({
+    open,
+    onDismiss: onCancel,
+    enabled: !isConfirming,
+  });
 
-  if (!open) return null;
+  if (!isRendered) return null;
 
   return (
     <div
-      className="fixed inset-0 z-[110] flex items-end justify-center bg-black/50 backdrop-blur-md lg:items-end lg:justify-center lg:p-6"
+      className="modal-overlay fixed inset-0 z-[110] flex items-end justify-center lg:p-6"
       role="presentation"
-      onClick={isConfirming ? undefined : onCancel}
+      data-closing={isClosing}
+      {...backdropDismiss}
     >
       <div
+        ref={sheetRef}
         role="alertdialog"
+        data-closing={isClosing}
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         className={cn(
           "flex w-full max-w-lg flex-col overflow-hidden border border-outline-variant/60 shadow-2xl",
-          "rounded-t-[32px] bg-surface/95 backdrop-blur-xl lg:rounded-squircle lg:bg-surface-container-lowest",
-          "animate-[slideUpSheet_0.3s_ease-out]",
+          "sheet-panel rounded-t-[32px] bg-surface/95 backdrop-blur-xl lg:rounded-squircle lg:bg-surface-container-lowest",
           "pb-[max(1rem,env(safe-area-inset-bottom))]",
         )}
-        onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex justify-center py-3">
+        <div
+          className="flex cursor-grab touch-none justify-center py-3"
+          {...handleProps}
+        >
           <div className="h-1.5 w-12 rounded-full bg-outline-variant/50" />
         </div>
         <div className="space-y-3 px-6 pt-2 pb-2">

@@ -28,7 +28,7 @@ export function ServiceCatalogAddCard({
         className,
       )}
     >
-      <div className="squircle flex size-8 items-center justify-center bg-surface-container-highest text-on-surface-variant transition-all group-hover:bg-primary group-hover:text-on-primary">
+      <div className="squircle flex size-8 items-center justify-center bg-surface-container-highest text-on-surface-variant transition-colors group-hover:bg-primary group-hover:text-on-primary">
         <Plus className="size-4" strokeWidth={2} />
       </div>
       <p className="text-sm font-semibold text-on-surface-variant transition-colors group-hover:text-primary">
