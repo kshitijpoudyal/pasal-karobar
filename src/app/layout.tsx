@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans } from "next/font/google";
+import Script from "next/script";
 
 import { AppProviders } from "@/providers/app-providers";
 import "@/styles/globals.css";
@@ -40,6 +41,12 @@ export default function RootLayout({
     <html lang="en" className="light" suppressHydrationWarning>
       <body className={`${dmSans.variable} font-body font-normal antialiased`}>
         <AppProviders>{children}</AppProviders>
+        {/* Counts public page views without cookies. Add new signed-in routes to data-skip. */}
+        <Script
+          src="https://admin.kshitijstudio.com/count.js"
+          strategy="afterInteractive"
+          data-skip="/activity /customers /settings /staff-manager"
+        />
       </body>
     </html>
   );
