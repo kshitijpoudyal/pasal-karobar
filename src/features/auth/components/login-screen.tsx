@@ -137,6 +137,7 @@ export function LoginScreen() {
             <div className="pt-4">
               <button
                 type="submit"
+                data-count={isSignUp ? "Pressed create account" : "Pressed sign in"}
                 disabled={isSubmitting}
                 className="font-headline flex w-full items-center justify-center gap-3 rounded-full bg-primary py-5 text-[20px] font-medium text-on-primary shadow-lg transition-[color,background-color,box-shadow,scale] duration-200 hover:bg-primary-container hover:text-on-primary-container hover:shadow-xl active:scale-[0.98] disabled:opacity-70"
               >
@@ -169,6 +170,7 @@ export function LoginScreen() {
                     Shop owner?{" "}
                     <button
                       type="button"
+                      data-count="Started sign-up"
                       className="border-b border-primary/20 font-medium text-primary transition-colors hover:border-primary"
                       onClick={() => setMode("signUp")}
                     >
@@ -197,6 +199,7 @@ export function LoginScreen() {
             Powered by{" "}
             <a
               href="https://www.kshitijstudio.com"
+              data-count="Opened KshitijStudio"
               target="_blank"
               rel="noopener noreferrer"
               className="font-medium text-primary transition-opacity hover:opacity-80"

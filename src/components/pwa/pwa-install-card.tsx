@@ -23,6 +23,7 @@ export function PwaInstallCard({ variant = "section" }: PwaInstallCardProps) {
           <Button
             type="button"
             variant="ghost"
+            data-count="Pressed install app"
             className="h-auto w-full justify-start gap-3 px-0 py-1 text-left"
             disabled={isInstalling}
             onClick={() => void install()}
