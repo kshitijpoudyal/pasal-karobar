@@ -21,6 +21,7 @@ import {
 } from "@/components/payment-method-picker";
 import { getServiceIconComponent } from "@/constants/service-icons";
 import { useConfirmDrawer } from "@/components/confirm-drawer";
+import { FIELD_LABEL } from "@/components/ui/field";
 import { CustomerPhoneAutocomplete } from "@/features/transactions/components/customer-phone-autocomplete";
 import { planCustomerNameSaveOnEntry } from "@/features/transactions/utils/customer-name-on-entry";
 import { resolveIncomeServiceIds } from "@/features/transactions/utils/resolve-income-service-ids";
@@ -32,6 +33,7 @@ import { useBackdropDismiss, useEscapeKey } from "@/hooks/use-modal-dismiss";
 import { usePresence } from "@/hooks/use-presence";
 import { BELOW_DESKTOP_QUERY, useSheetDrag } from "@/hooks/use-sheet-drag";
 import { cn } from "@/lib/utils";
+import { formatNpr } from "@/utils/format";
 import { parseNepalPhone } from "@/utils/phone-np";
 import { parseNprAmount } from "@/utils/money";
 import type { PaymentMethod } from "@/types/database";
@@ -45,14 +47,6 @@ type RecordTransactionModalProps = {
 };
 
 type Tab = "income" | "expense";
-
-const FIELD_LABEL = "font-body block text-xs font-medium text-on-surface-variant";
-
-const rsFormatter = new Intl.NumberFormat("en-NP", { maximumFractionDigits: 0 });
-
-function formatRs(amount: number): string {
-  return `Rs. ${rsFormatter.format(amount)}`;
-}
 
 export function RecordTransactionModal({
   open,
@@ -204,10 +198,10 @@ export function RecordTransactionModal({
 
   const submitLabel = isEditing
     ? tab === "income"
-      ? `Save ${formatRs(incomeTotal)}`
+      ? `Save ${formatNpr(incomeTotal)}`
       : "Save Expense"
     : tab === "income"
-      ? `Add ${formatRs(incomeTotal)}`
+      ? `Add ${formatNpr(incomeTotal)}`
       : "Add Expense";
 
   function sumDefaultPricesForServices(serviceIds: string[]): number {
@@ -447,7 +441,7 @@ export function RecordTransactionModal({
                               {service.name}
                             </span>
                             <span className="font-body mt-0.5 block text-xs font-normal text-on-surface-variant sm:text-sm">
-                              {formatRs(defaultPrice)}
+                              {formatNpr(defaultPrice)}
                             </span>
                           </div>
                         </button>
@@ -595,7 +589,7 @@ export function RecordTransactionModal({
             type="button"
             disabled={activeMutation.isPending}
             onClick={() => void handleSubmit()}
-            className="font-headline deep-indigo-gradient squircle flex h-16 w-full items-center justify-center gap-3 text-xl font-medium tracking-wide text-white shadow-lg transition-[filter,box-shadow,scale,opacity] hover:brightness-110 hover:shadow-xl active:scale-[0.98] disabled:opacity-60"
+            className="font-headline bg-primary squircle flex h-16 w-full items-center justify-center gap-3 text-xl font-medium tracking-wide text-white shadow-lg transition-[filter,box-shadow,scale,opacity] hover:brightness-110 hover:shadow-xl active:scale-[0.98] disabled:opacity-60"
           >
             {isEditing ? (
               <Check className="size-6" strokeWidth={2} aria-hidden />
@@ -654,7 +648,7 @@ function AmountCard({
             compact ? "text-sm sm:text-lg" : "text-lg",
           )}
         >
-          Rs.
+          रू
         </span>
       </div>
     </div>

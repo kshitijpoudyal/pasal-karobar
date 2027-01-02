@@ -1,23 +1,25 @@
 # Pasal Karobar Design System
 
-## Visual Identity
+## Visual identity
 
-A professional, modern, and accessible design system for a business management platform. The aesthetic is clean and high-contrast, utilizing a sophisticated dark green palette balanced by soft off-white backgrounds to ensure readability and a sense of trust.
+Navy on cool, pale blue-grey. Flat cards, no gradients, almost no shadows. Money is the loudest thing on every screen and everything else stays quiet.
 
-## Color Palette
+## Colour
 
-### Primary (Brand)
+All colours live in `src/styles/curator.css`. Use the class names below, never a hex value in a component.
 
-- **Deep Forest**: `#1B3320` — Used for main headers, navigation backgrounds, and primary action buttons.
-- **Action Green**: `#457B5D` — Used for primary actions, the center **+** in mobile nav, and positive trend indicators.
-- **Profit Green**: `#D1E4D1` — A soft light green used for background highlights on success-related metrics.
+| Meaning                       | Class                   | Value     |
+| ----------------------------- | ----------------------- | --------- |
+| Actions and the selected item | `primary`               | `#022448` |
+| Money in                      | `secondary`             | `#0B6B4B` |
+| Money out                     | `tertiary`              | `#8A4600` |
+| Errors and removals only      | `error`                 | `#B3261E` |
+| Page                          | `surface`               | `#F7F9FC` |
+| Card                          | `surface-container-low` | `#EBF0F7` |
+| Text                          | `on-surface`            | `#15202E` |
+| Secondary text                | `on-surface-variant`    | `#405062` |
 
-### Neutral & UI
-
-- **Canvas**: `#F9F9F7` — The main background color for the application.
-- **Surface**: `#FFFFFF` — Used for metric cards and containers to create depth.
-- **Text Primary**: `#1A1A1A` — High contrast for headings and core data.
-- **Text Secondary**: `#666666` — Used for labels and secondary metadata.
+A fall in profit is amber, not red: it is not an error. The brand colour is the "Brand" block at the top of the file. There is no dark mode.
 
 ## Typography
 
@@ -28,25 +30,35 @@ A professional, modern, and accessible design system for a business management p
 - **Labels**: sentence case without letter-spacing. Small capitals are hard to read.
 - **Currency/Data**: Semi-bold, large figures for primary metrics (e.g., "Rs. 1,072").
 
+## Money
+
+- Use `<Amount>` for a figure, with `tone="in"` or `tone="out"`. It respects the hide-amounts switch.
+- One format: `रू 2,790`, grouped by lakh. Figures are exact below one lakh. Where space is short, larger ones read `रू 1.25 lakh`.
+
+## Shared pieces (`src/components/ui`)
+
+- `Card`, `EmptyState`, `Amount`, `SegmentedTabs`, `Button`, and `FIELD_LABEL` for form labels. Use these before writing a new one.
+- Corners: 20px for cards, 14px for buttons and fields, fully round for tabs and chips.
+
+## Motion
+
+- Motion confirms a tap or shows what changed. It never delays an entry, and stays under 300ms.
+- Buttons press in (120ms). Tabs and the bottom bar slide their highlight (200ms). Pages fade in and rise 8px (200ms).
+- With reduced motion on, slides and rises become fades or nothing.
+
 ## Components
-
-### Metric Cards
-
-- **Structure**: Rounded corners (`1.5rem` / `24px`), subtle borders or white backgrounds.
-- **Layout**: Label at the top, primary data figure in bold central position.
-- **Variations**: Full-width cards for Profit; split half-width cards for Revenue/Expenses.
 
 ### Navigation
 
 - **Mobile**: Fixed bottom navigation bar with clear iconography (Dashboard, Activity, Settings).
-- **Active State**: Inverted colors or bold icons to indicate current location.
+- **Active state**: white icon on a navy pill, with a dark, bold label.
 
 ### Buttons
 
 Use the shared `Button` component (`src/components/ui/button.tsx`):
 
-- **Primary** (`variant="primary"`) — main actions: gradient fill, on-primary text, squircle. Sizes: `cta` (48px) for forms/dialogs, `prominent` (56px) for hero actions (New Entry, Record Transaction).
-- **Secondary** (`variant="secondary"`) — cancel, alternate actions: outlined surface, on-surface text, squircle.
+- **Primary** (`variant="primary"`) — main actions: navy fill, white text. Sizes: `cta` (48px) for forms/dialogs, `prominent` (56px) for hero actions (New Entry, Record Transaction).
+- **Secondary** (`variant="secondary"`) — cancel, alternate actions: outlined, dark text.
 - **Ghost** — icon-only toolbar/nav controls; not for primary page actions.
 
 ### Confirm drawer

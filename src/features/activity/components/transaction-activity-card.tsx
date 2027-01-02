@@ -7,7 +7,7 @@ import { Clock, MoreVertical, Pencil, Trash2 } from "lucide-react";
 import { PaymentMethodIcon } from "@/components/payment-method-icon";
 import { cn } from "@/lib/utils";
 import type { PaymentMethod } from "@/types/database";
-import { useAmountFormat } from "@/hooks/use-amount-format";
+import { Amount } from "@/components/ui/amount";
 
 type TransactionActivityCardProps = {
   title: string;
@@ -136,7 +136,6 @@ export const TransactionActivityCard = memo(function TransactionActivityCard({
   onDelete,
   pendingSync = false,
 }: TransactionActivityCardProps) {
-  const { formatNprNumber } = useAmountFormat();
   const hasActions = Boolean(onEdit || onDelete) && !pendingSync;
   const mobileAmount = mobileTotal ?? 0;
 
@@ -183,19 +182,11 @@ export const TransactionActivityCard = memo(function TransactionActivityCard({
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <p
-            className={cn(
-              "flex items-baseline gap-0.5 font-bold tracking-tight",
-              isIncome ? "text-secondary" : "text-tertiary",
-            )}
-          >
-            <span className="text-xs">रू</span>
-            <span className="text-body-md">
-              {isIncome
-                ? formatNprNumber(mobileAmount)
-                : `-${formatNprNumber(mobileAmount)}`}
-            </span>
-          </p>
+          <Amount
+            value={mobileAmount}
+            tone={isIncome ? "in" : "out"}
+            className="text-base font-bold"
+          />
           {hasActions ? (
             <ActivityItemMoreMenu onEdit={onEdit} onDelete={onDelete} />
           ) : null}
@@ -253,7 +244,7 @@ export const TransactionActivityCard = memo(function TransactionActivityCard({
         </div>
         <div className="flex min-w-0 items-center justify-between gap-3 lg:justify-end lg:gap-6">
           <div className="flex min-w-0 flex-1 items-center justify-between gap-3 lg:min-w-48 lg:flex-none">
-            <p className="shrink-0 text-xs font-medium st text-on-surface-variant lg:text-label-sm">
+            <p className="shrink-0 text-xs font-medium text-on-surface-variant lg:text-label-sm">
               {amountLabel}
             </p>
             <div className="font-headline text-right text-lg font-bold text-on-surface lg:text-xl">

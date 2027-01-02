@@ -10,7 +10,7 @@ import { useAuth } from "@/providers/auth-provider";
 export function SupabaseGate({ children }: { children: React.ReactNode }) {
   if (!isSupabaseConfigured()) {
     return (
-      <div className="login-screen flex min-h-screen items-center justify-center bg-[#faf9fc] p-8">
+      <div className="login-screen flex min-h-screen items-center justify-center bg-surface p-8">
         <div className="natural-ink-shadow squircle max-w-lg bg-surface-container-low p-10 text-center">
           <h1 className="font-headline text-xl font-semibold text-on-surface">
             Supabase not configured

@@ -30,7 +30,7 @@ export function ServiceIconPicker<T extends FieldValues>({
         const selected = field.value as ServiceIconId;
         return (
           <div className="space-y-2">
-            <span className="block text-xs font-semibold r text-on-surface-variant">
+            <span className="block text-xs font-semibold text-on-surface-variant">
               Icon
             </span>
             <div className="grid grid-cols-4 gap-2 sm:grid-cols-4">

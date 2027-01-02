@@ -13,7 +13,7 @@ export function SettingsPage() {
   return (
     <AppShell
       desktopHeaderTitle="Settings"
-      shellClassName="curator-activity text-on-surface selection:bg-primary-fixed selection:text-on-primary-fixed"
+      shellClassName="text-on-surface selection:bg-primary-fixed selection:text-on-primary-fixed"
       mainClassName="overflow-y-auto"
     >
       <div className="px-5 pt-6 pb-8 lg:space-y-12 lg:px-12 lg:pt-12 lg:pb-16">

@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 
+import { Card } from "@/components/ui/card";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import type { CalendarSystem } from "@/constants/calendar-system";
 import type { MonthDayHeatmap } from "@/services/dashboard-summary";
 import { useAmountFormat } from "@/hooks/use-amount-format";
@@ -10,6 +12,11 @@ import { formatDateKeyForDisplay } from "@/utils/format-date-key";
 import { cn } from "@/lib/utils";
 
 type HeatmapMetric = "visits" | "revenue";
+
+const METRICS = [
+  { id: "visits", label: "Most visits" },
+  { id: "revenue", label: "Most income" },
+] as const;
 
 const WEEKDAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 
@@ -44,17 +51,17 @@ export function MonthDayHeatmapCard({ heatmap }: MonthDayHeatmapCardProps) {
 
   if (!heatmap) {
     return (
-      <div className="squircle min-w-0 bg-surface-container-low p-6 xl:p-10">
+      <Card>
         <h3 className="font-headline-md text-headline-md mb-4 text-on-surface">
           Monthly Activity
         </h3>
         <p className="text-sm text-on-surface-variant">No calendar data available.</p>
-      </div>
+      </Card>
     );
   }
 
   return (
-    <div className="squircle min-w-0 overflow-hidden bg-surface-container-low p-6 xl:p-10">
+    <Card className="overflow-hidden">
       <div className="mb-6 flex flex-col gap-4">
         <div>
           <h3 className="font-headline-md text-headline-md text-on-surface">
@@ -62,18 +69,13 @@ export function MonthDayHeatmapCard({ heatmap }: MonthDayHeatmapCardProps) {
           </h3>
           <p className="text-sm text-on-surface-variant">{heatmap.monthLabel}</p>
         </div>
-        <div className="squircle flex bg-surface-container p-1">
-          <MetricToggle
-            active={metric === "visits"}
-            onClick={() => setMetric("visits")}
-            label="Busiest (visits)"
-          />
-          <MetricToggle
-            active={metric === "revenue"}
-            onClick={() => setMetric("revenue")}
-            label="Most income"
-          />
-        </div>
+        <SegmentedTabs
+          options={METRICS}
+          value={metric}
+          onChange={setMetric}
+          label="What the colours show"
+          size="sm"
+        />
       </div>
 
       {!hasActivity ? (
@@ -84,7 +86,7 @@ export function MonthDayHeatmapCard({ heatmap }: MonthDayHeatmapCardProps) {
             {WEEKDAY_LABELS.map((label) => (
               <span
                 key={label}
-                className="text-label-sm text-center  font-bold text-on-surface-variant"
+                className="text-label-sm text-center font-bold text-on-surface-variant"
               >
                 {label}
               </span>
@@ -104,32 +106,7 @@ export function MonthDayHeatmapCard({ heatmap }: MonthDayHeatmapCardProps) {
           </div>
         </>
       )}
-    </div>
-  );
-}
-
-function MetricToggle({
-  active,
-  onClick,
-  label,
-}: {
-  active: boolean;
-  onClick: () => void;
-  label: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        "squircle flex-1 px-2 py-2 text-xs font-semibold transition-colors sm:text-xs",
-        active
-          ? "bg-white text-primary shadow-sm"
-          : "text-on-surface-variant hover:bg-surface-container-high",
-      )}
-    >
-      {label}
-    </button>
+    </Card>
   );
 }
 

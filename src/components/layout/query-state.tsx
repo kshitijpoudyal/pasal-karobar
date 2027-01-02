@@ -1,6 +1,7 @@
 import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 
 type QueryStateProps = {
   isLoading: boolean;
@@ -48,16 +49,7 @@ export function QueryState({
   }
 
   if (isEmpty) {
-    return (
-      <div className="squircle bg-surface-container-low p-10 text-center">
-        <p className="font-headline text-lg font-semibold text-on-surface">
-          {emptyTitle}
-        </p>
-        {emptyDescription ? (
-          <p className="mt-2 text-sm text-on-surface-variant">{emptyDescription}</p>
-        ) : null}
-      </div>
-    );
+    return <EmptyState title={emptyTitle} description={emptyDescription} />;
   }
 
   return children;

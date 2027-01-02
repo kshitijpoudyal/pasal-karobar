@@ -58,11 +58,7 @@ export function PaymentMethodIcon({
     case "FONEPAY":
       return (
         <QrCode
-          className={cn(
-            "size-5 shrink-0 text-tertiary-fixed-dim",
-            iconClassName,
-            className,
-          )}
+          className={cn("size-5 shrink-0 text-tertiary", iconClassName, className)}
           strokeWidth={1.75}
           aria-label={label}
         />

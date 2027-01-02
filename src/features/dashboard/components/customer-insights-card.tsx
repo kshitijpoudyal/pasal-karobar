@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { Card } from "@/components/ui/card";
 import type { CustomerPeriodInsights } from "@/services/customer-analytics.service";
 
 type CustomerInsightsCardProps = {
@@ -10,7 +11,7 @@ type CustomerInsightsCardProps = {
 
 export function CustomerInsightsCard({ insights }: CustomerInsightsCardProps) {
   return (
-    <section className="squircle bg-surface-container-low p-5 shadow-natural-ink lg:p-6">
+    <Card className="xl:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="font-headline text-lg font-bold text-primary">Customers</h2>
@@ -43,6 +44,6 @@ export function CustomerInsightsCard({ insights }: CustomerInsightsCardProps) {
           </div>
         ))}
       </div>
-    </section>
+    </Card>
   );
 }

@@ -212,7 +212,7 @@ function DayWeekPickerBody({
           {WEEKDAY_HEADERS.map((label, index) => (
             <div
               key={`${label}-${index}`}
-              className="text-center text-xs font-semibold r text-outline"
+              className="text-center text-xs font-semibold text-outline"
             >
               {label}
             </div>
@@ -498,7 +498,7 @@ function BsDayWeekPickerBody({
           {WEEKDAY_HEADERS.map((label, index) => (
             <div
               key={`${label}-${index}`}
-              className="text-center text-xs font-semibold r text-outline"
+              className="text-center text-xs font-semibold text-outline"
             >
               {label}
             </div>

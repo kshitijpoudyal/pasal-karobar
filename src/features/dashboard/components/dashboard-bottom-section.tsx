@@ -2,6 +2,7 @@
 
 import { Scissors, Sparkles, UserRound } from "lucide-react";
 
+import { Card } from "@/components/ui/card";
 import { useAmountFormat } from "@/hooks/use-amount-format";
 import { MonthDayHeatmapCard } from "@/features/dashboard/components/month-day-heatmap-card";
 import type { MonthDayHeatmap } from "@/services/dashboard-summary";
@@ -29,7 +30,7 @@ export function DashboardBottomSection({
         monthDayHeatmap && "xl:grid-cols-2",
       )}
     >
-      <div className="squircle min-w-0 bg-surface-container-low p-6 xl:p-10">
+      <Card>
         <h3 className="font-headline-md text-headline-md mb-8 text-on-surface">
           Premium Services
         </h3>
@@ -60,7 +61,7 @@ export function DashboardBottomSection({
             })
           )}
         </div>
-      </div>
+      </Card>
 
       {monthDayHeatmap ? <MonthDayHeatmapCard heatmap={monthDayHeatmap} /> : null}
     </section>

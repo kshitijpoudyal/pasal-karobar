@@ -1,51 +1,77 @@
-/* Architectural Curator / Stitch dashboard tokens (see docs/design.md) */
-
-@theme inline {
-  --color-surface: #fbf9f3;
-  --color-background: #fbf9f3;
-  --color-on-background: #1a1c1e;
-  --color-on-surface: #1a1c1e;
-  --color-on-surface-variant: #383b42;
-  --color-surface-container-low: #f4f3f7;
-  --color-surface-container: #eeedf1;
-  --color-surface-container-high: #e9e7eb;
-  --color-surface-container-highest: #e3e2e6;
-  --color-surface-bright: #faf9fc;
-  --color-surface-dim: #dad9dd;
-  --color-surface-variant: #e3e2e6;
-  --color-surface-tint: #1e3a5f;
-  --color-surface-container-lowest: #ffffff;
+/*
+ * The palette. One family of blues around the brand navy, plus three fixed meanings:
+ *   green = money in, amber = money out, red = errors only.
+ * To change the brand colour, edit the "Brand" block. See docs/design.md.
+ */
+@theme {
+  /* Brand */
   --color-primary: #022448;
   --color-on-primary: #ffffff;
   --color-primary-container: #1e3a5f;
-  --color-on-primary-container: #8aa4cf;
-  --color-secondary: #006a68;
+  --color-on-primary-container: #d3e2f7;
+  --color-primary-fixed: #dce8f7;
+  --color-on-primary-fixed: #022448;
+
+  /* Page and cards, from the page up to the darkest fill */
+  --color-background: #f7f9fc;
+  --color-surface: #f7f9fc;
+  --color-surface-bright: #f7f9fc;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #ebf0f7;
+  --color-surface-container: #e3eaf3;
+  --color-surface-container-high: #dae3ee;
+  --color-surface-container-highest: #cfdae8;
+
+  /* Text and lines */
+  --color-on-background: #15202e;
+  --color-on-surface: #15202e;
+  --color-on-surface-variant: #405062;
+  --color-outline: #5c6b7d;
+  --color-outline-variant: #c3cfdd;
+
+  /* Money in */
+  --color-secondary: #0b6b4b;
   --color-on-secondary: #ffffff;
-  --color-secondary-container: #a0f1ed;
-  --color-on-secondary-container: #10706e;
-  --color-outline: #74777f;
-  --color-outline-variant: #c4c6cf;
-  --color-tertiary: #341f00;
+  --color-secondary-container: #d0ecdf;
+  --color-on-secondary-container: #0a5a3f;
+
+  /* Money out */
+  --color-tertiary: #8a4600;
   --color-on-tertiary: #ffffff;
-  --color-tertiary-container: #503300;
-  --color-on-tertiary-container: #c69b5f;
-  --color-primary-fixed: #d5e3ff;
-  --color-on-primary-fixed: #001c3b;
-  --color-error-container: #ffdad6;
-  --color-error: #ba1a1a;
+  --color-tertiary-container: #fce5c8;
+  --color-on-tertiary-container: #753b00;
+
+  /* Errors and removals */
+  --color-error: #b3261e;
   --color-on-error: #ffffff;
-  --color-tertiary-fixed-dim: #edbf7f;
+  --color-error-container: #fbdedb;
+  --color-on-error-container: #7d1a14;
+
+  /* Motion. Everything stays under 300ms. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --animate-page-enter: pageEnter 200ms var(--ease-out);
+}
+
+@theme inline {
   --font-display: var(--font-mukta), ui-sans-serif, system-ui, sans-serif;
   --font-headline: var(--font-mukta), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-mukta), ui-sans-serif, system-ui, sans-serif;
 }
 
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+/* Corners: 20px for cards, 14px for controls, full for tabs and chips. */
 @utility squircle {
-  border-radius: 24px;
+  border-radius: 20px;
 }
 
 @utility rounded-squircle {
-  border-radius: 24px;
+  border-radius: 20px;
 }
 
 @utility rounded-squircle-sm {
@@ -68,18 +94,11 @@
 
 @utility glass-card {
   background: #ffffff;
-  border: 1px solid #eeedf1;
-  box-shadow: 0 4px 20px -2px rgb(0 0 0 / 0.03);
-}
-
-.curator-activity {
-  --color-primary: #022448;
-  --color-surface: #faf9fc;
-  --color-background: #faf9fc;
+  border: 1px solid var(--color-outline-variant);
 }
 
 @utility shadow-natural-ink {
-  box-shadow: 0 4px 24px rgba(30, 58, 95, 0.08);
+  box-shadow: 0 1px 2px rgb(2 36 72 / 0.06);
 }
 
 @keyframes slideInLeft {
@@ -153,7 +172,7 @@
 }
 
 .period-picker-glass {
-  background-color: rgb(227 226 230 / 0.6);
+  background-color: rgb(219 228 239 / 0.7);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
@@ -200,6 +219,11 @@
   box-shadow: 0 4px 16px -2px rgb(2 36 72 / 0.1);
 }
 
+/* The highlight behind the chosen tab: slides instead of jumping. */
+.slide-thumb {
+  transition: translate 200ms var(--ease-out);
+}
+
 .record-entry-amount-input {
   -moz-appearance: textfield;
   appearance: textfield;
@@ -209,11 +233,6 @@
 .record-entry-amount-input::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
-}
-
-.deep-indigo-gradient {
-  background: linear-gradient(135deg, #022448 0%, #1e3a5f 100%);
-  color: var(--color-on-primary);
 }
 
 .font-body {
@@ -345,6 +364,16 @@
 
 /* Reduced motion: swap slides for gentle cross-fades (spinners keep running). */
 @media (prefers-reduced-motion: reduce) {
+  @keyframes pageEnter {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .slide-thumb {
+    transition: none;
+  }
+
   @keyframes slideInLeft {
     from {
       opacity: 0;
