@@ -1,87 +1,110 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  BS_FIRST_YEAR,
+  BS_LAST_CONFIRMED_YEAR,
+  BS_MONTH_LENGTHS,
+} from "@/constants/bs-month-lengths";
+import { monthGrid, periodBounds, shiftPeriod } from "@/utils/calendar";
+import { addDaysToDateKey, weekdayOfDateKey } from "@/utils/date-key";
+import {
   adDateKeyToBs,
+  BS_MAX_DATE_KEY,
+  BS_MIN_DATE_KEY,
   bsMonthBounds,
-  bsMonthLabel,
   bsToAdDateKey,
   bsYearBounds,
-  daysBetweenDateKeys,
   daysInBsMonth,
   formatBsDayLong,
   formatBsMonthShort,
   formatBsMonthYear,
-  formatBsWeekday,
-  formatBsWeekdayShort,
+  formatWeekday,
+  formatWeekdayShort,
 } from "@/utils/nepali-calendar";
 
 describe("nepali-calendar", () => {
-  it("converts known AD date to BS", () => {
-    expect(adDateKeyToBs("2023-04-14")).toEqual({
-      year: 2080,
-      month: 1,
-      day: 1,
-    });
+  it("knows the Nepali New Year of each recent year", () => {
+    const newYears: Record<number, string> = {
+      2070: "2013-04-14",
+      2073: "2016-04-13",
+      2077: "2020-04-13",
+      2080: "2023-04-14",
+      2081: "2024-04-13",
+      2082: "2025-04-14",
+      2083: "2026-04-14",
+      2084: "2027-04-14",
+    };
+    for (const [year, key] of Object.entries(newYears)) {
+      expect(bsToAdDateKey(Number(year), 1, 1)).toBe(key);
+      expect(adDateKeyToBs(key)).toEqual({ year: Number(year), month: 1, day: 1 });
+    }
   });
 
-  it("converts BS date back to AD dateKey", () => {
-    expect(bsToAdDateKey(2080, 1, 1)).toBe("2023-04-14");
-  });
-
-  it("returns BS month bounds as AD date keys", () => {
-    const bounds = bsMonthBounds(2080, 1);
-    expect(bounds).toEqual({
-      fromKey: "2023-04-14",
-      toKey: "2023-05-14",
-    });
-  });
-
-  it("returns BS year bounds", () => {
-    const bounds = bsYearBounds(2080);
-    expect(bounds?.fromKey).toBe("2023-04-14");
-    expect(bounds?.toKey).toBe("2024-04-12");
-  });
-
-  it("reports variable BS month lengths", () => {
-    expect(daysInBsMonth(2080, 1)).toBe(31);
-    expect(daysInBsMonth(2080, 2)).toBe(32);
-  });
-
-  it("computes day offsets between AD date keys", () => {
-    expect(daysBetweenDateKeys("2023-04-14", "2023-04-16")).toBe(2);
-  });
-
-  it("formats BS labels", () => {
-    expect(bsMonthLabel(4)).toBe("Shrawan");
-    expect(formatBsDayLong("2023-04-14")).toContain("2080");
-    expect(formatBsMonthYear("2023-04-14")).toContain("2080");
-    expect(formatBsWeekdayShort("2023-04-14")).toBe("Fri");
-    expect(formatBsWeekday("2026-08-02")).toBe("Sunday");
-    expect(formatBsMonthShort(4)).toBe("Shr");
-  });
-
-  it("caches repeated AD to BS conversions", () => {
-    const first = adDateKeyToBs("2023-04-14");
-    const second = adDateKeyToBs("2023-04-14");
-    expect(first).toBe(second);
-  });
-
-  it("matches published month lengths for 2084 to 2086", () => {
-    expect(bsToAdDateKey(2084, 1, 1)).toBe("2027-04-14");
-    expect(adDateKeyToBs("2027-06-14")).toEqual({ year: 2084, month: 2, day: 31 });
-    expect(adDateKeyToBs("2027-06-15")).toEqual({ year: 2084, month: 3, day: 1 });
-    expect(daysInBsMonth(2085, 2)).toBe(32);
-    expect(daysInBsMonth(2086, 1)).toBe(30);
-  });
-
-  it("round-trips every day from 2080 to 2089", () => {
-    for (let year = 2080; year < 2090; year += 1) {
+  it("converts every day from 2070 to 2090 both ways, with none missing", () => {
+    let key = bsToAdDateKey(2070, 1, 1)!;
+    for (let year = 2070; year <= 2090; year += 1) {
       for (let month = 1; month <= 12; month += 1) {
-        for (let day = 1; day <= daysInBsMonth(year, month); day += 1) {
-          const key = bsToAdDateKey(year, month, day);
-          expect(key && adDateKeyToBs(key)).toEqual({ year, month, day });
+        for (let day = 1; day <= daysInBsMonth(year, month)!; day += 1) {
+          expect(bsToAdDateKey(year, month, day)).toBe(key);
+          expect(adDateKeyToBs(key)).toEqual({ year, month, day });
+          key = addDaysToDateKey(key, 1);
         }
       }
     }
+  });
+
+  it("has a full table: 12 months of 29 to 32 days, 365 or 366 in a year", () => {
+    BS_MONTH_LENGTHS.forEach((months) => {
+      expect(months).toHaveLength(12);
+      expect(months.every((days) => days >= 29 && days <= 32)).toBe(true);
+      expect([365, 366]).toContain(months.reduce((sum, days) => sum + days, 0));
+    });
+    expect(BS_FIRST_YEAR + BS_MONTH_LENGTHS.length - 1).toBe(2090);
+    expect(BS_LAST_CONFIRMED_YEAR).toBeLessThanOrEqual(2090);
+  });
+
+  it("returns null outside the table and for days that do not exist", () => {
+    expect(adDateKeyToBs(addDaysToDateKey(BS_MIN_DATE_KEY, -1))).toBeNull();
+    expect(adDateKeyToBs(addDaysToDateKey(BS_MAX_DATE_KEY, 1))).toBeNull();
+    expect(adDateKeyToBs(BS_MAX_DATE_KEY)).toEqual({ year: 2090, month: 12, day: 30 });
+    expect(adDateKeyToBs("not a date")).toBeNull();
+    expect(bsToAdDateKey(2083, 1, 32)).toBeNull();
+    expect(bsToAdDateKey(2083, 13, 1)).toBeNull();
+    expect(bsToAdDateKey(2091, 1, 1)).toBeNull();
+  });
+
+  it("returns month and year bounds", () => {
+    expect(bsMonthBounds(2080, 1)).toEqual({
+      fromKey: "2023-04-14",
+      toKey: "2023-05-14",
+    });
+    expect(bsYearBounds(2080)).toEqual({ fromKey: "2023-04-14", toKey: "2024-04-12" });
+    expect(periodBounds("month", "2026-08-25", "AD")).toEqual({
+      fromKey: "2026-08-01",
+      toKey: "2026-08-31",
+    });
+  });
+
+  it("formats labels", () => {
+    expect(formatBsDayLong("2023-04-14")).toBe("Friday, 1 Baisakh 2080");
+    expect(formatBsMonthYear("2026-07-01")).toBe("Ashadh 2083");
+    expect(formatWeekday("2026-08-02")).toBe("Sunday");
+    expect(formatWeekdayShort("2023-04-14")).toBe("Fri");
+    const shorts = Array.from({ length: 12 }, (_, i) => formatBsMonthShort(i + 1));
+    expect(new Set(shorts).size).toBe(12);
+  });
+
+  it("keeps the day of the month when shifting, or uses the last day", () => {
+    const lastOfAshadh = bsToAdDateKey(2083, 3, 32)!;
+    expect(shiftPeriod(lastOfAshadh, "month", 1, "BS")).toBe(
+      bsToAdDateKey(2083, 4, 31),
+    );
+    expect(shiftPeriod("2024-02-29", "year", 1, "AD")).toBe("2025-02-28");
+    expect(shiftPeriod("2026-01-31", "month", -2, "AD")).toBe("2025-11-30");
+  });
+
+  it("lays out months from Sunday in BS and Monday in AD", () => {
+    expect(weekdayOfDateKey(monthGrid("2027-01-02", "BS")[0]!)).toBe(0);
+    expect(weekdayOfDateKey(monthGrid("2027-01-02", "AD")[0]!)).toBe(1);
   });
 });

@@ -8,6 +8,7 @@ import type { CalendarSystem } from "@/constants/calendar-system";
 import type { MonthDayHeatmap } from "@/services/dashboard-summary";
 import { useAmountFormat } from "@/hooks/use-amount-format";
 import { useBusinessDateSettings } from "@/hooks/use-business-date-settings";
+import { weekdayHeaders } from "@/utils/calendar";
 import { formatDateKeyForDisplay } from "@/utils/format-date-key";
 import { cn } from "@/lib/utils";
 
@@ -17,8 +18,6 @@ const METRICS = [
   { id: "visits", label: "Most visits" },
   { id: "revenue", label: "Most income" },
 ] as const;
-
-const WEEKDAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 
 type MonthDayHeatmapCardProps = {
   heatmap: MonthDayHeatmap | null;
@@ -83,7 +82,7 @@ export function MonthDayHeatmapCard({ heatmap }: MonthDayHeatmapCardProps) {
       ) : (
         <>
           <div className="mb-2 grid grid-cols-7 gap-1.5">
-            {WEEKDAY_LABELS.map((label) => (
+            {weekdayHeaders(calendarSystem).map((label) => (
               <span
                 key={label}
                 className="text-label-sm text-center font-bold text-on-surface-variant"

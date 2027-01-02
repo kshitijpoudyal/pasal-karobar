@@ -31,7 +31,6 @@
     "date-fns": "^4.4.0",
     "idb": "^8.0.3",
     "lucide-react": "^1.28.0",
-    "nepali-date-converter": "^3.4.2",
     "next": "15.5.22",
     "radix-ui": "^1.6.7",
     "react": "19.1.0",
