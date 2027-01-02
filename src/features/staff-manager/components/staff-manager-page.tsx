@@ -4,18 +4,21 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 import { AppShell } from "@/components/layout/app-shell";
+import { QueryState } from "@/components/layout/query-state";
 import { StaffSection } from "@/features/staff-manager/components/staff-section";
 import { useActiveMember } from "@/providers/active-member-provider";
 
 export function StaffManagerPage() {
   const router = useRouter();
-  const { isOwner } = useActiveMember();
+  const { role, isOwner, error, retry } = useActiveMember();
+  // `role` is null until the lookup finishes, so only redirect once it is known.
+  const isKnownNonOwner = role !== null && !isOwner;
 
   useEffect(() => {
-    if (!isOwner) router.replace("/");
-  }, [isOwner, router]);
+    if (isKnownNonOwner) router.replace("/");
+  }, [isKnownNonOwner, router]);
 
-  if (!isOwner) return null;
+  if (isKnownNonOwner) return null;
 
   return (
     <AppShell
@@ -32,7 +35,13 @@ export function StaffManagerPage() {
             Register staff accounts and manage who can sign in to your shop.
           </p>
         </section>
-        <StaffSection />
+        {isOwner ? (
+          <StaffSection />
+        ) : (
+          <QueryState isLoading={!error} error={error} onRetry={retry}>
+            {null}
+          </QueryState>
+        )}
       </div>
     </AppShell>
   );

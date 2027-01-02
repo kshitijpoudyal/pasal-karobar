@@ -188,7 +188,7 @@ Links Supabase Auth users to a business for row-level isolation. Each member has
 
 Unique `(business_id, user_id)`. On `business` insert, the creator is added via trigger when authenticated. The app creates businesses through `create_business_for_owner(..., p_display_name)` so membership, owner profile, and RLS stay consistent.
 
-Staff accounts are created by the owner in **Settings → Staff** using the Supabase Admin API (`SUPABASE_SERVICE_ROLE_KEY` on the server). Staff cannot self-sign-up or bootstrap a new business.
+Staff accounts are created by the owner in **Staff Manager** (`/staff-manager`, linked from Settings) using the Supabase Admin API (`SUPABASE_SERVICE_ROLE_KEY` on the server). Staff cannot self-sign-up or bootstrap a new business.
 
 **Seeded data:** `supabase/seed.sql` does not insert `business_members`. After sign-in, either let the app bootstrap a new business (owner sign-up only) or link your user in the SQL editor:
 
@@ -255,7 +255,7 @@ Apply with the Supabase CLI (`supabase db push`) or the SQL editor in the Supaba
 8. Paste and run `supabase/migrations/20260812120000_staff_profiles_and_attribution.sql`.
 9. Optional: run `supabase/seed.sql` for demo rows (then link your auth user in `business_members`; see above).
 
-Set `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` for owner **Register staff** in Settings (server-only; never expose to the client).
+Set `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` for owner **Register staff** in Staff Manager (server-only; never expose to the client).
 
 ### Daily mock transactions (dev / demo)
 

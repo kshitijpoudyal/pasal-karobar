@@ -75,7 +75,7 @@ Navigation should remain minimal.
 
 # Accounts and staff (MVP)
 
-- **Shop owner** — creates an account via **Create account** on the login screen, owns the business, and can register staff in Settings.
+- **Shop owner** — creates an account via **Create account** on the login screen, owns the business, and can register staff in **Staff Manager** (linked from Settings and the menu).
 - **Staff** — sign in with email and temporary password provided by the owner; no self-sign-up or shop creation.
 - **Shared data** — all members of a shop see and edit the same transactions, customers, and settings.
 - **Attribution** — each transaction records who logged it (`recorded_by_user_id`); Activity shows **Logged by {name}** when available.
