@@ -16,6 +16,7 @@ import {
 } from "@/utils/business-datetime";
 import type { GroupedTransactionsDay } from "@/utils/group-transactions-by-day";
 import { isPendingSyncTransactionId } from "@/offline/pending-transaction";
+import { Amount } from "@/components/ui/amount";
 import { useAmountFormat } from "@/hooks/use-amount-format";
 
 type TransactionTimelineProps = {
@@ -84,7 +85,9 @@ export function TransactionTimeline({
               const loggedByName = tx.recorded_by_user_id
                 ? loggedByLabels.get(tx.recorded_by_user_id)
                 : undefined;
-              const loggedByLabel = loggedByName ? `Logged by ${loggedByName}` : undefined;
+              const loggedByLabel = loggedByName
+                ? `Logged by ${loggedByName}`
+                : undefined;
               logTimezoneFormatMismatch(
                 tx.transaction_date,
                 timeZone,
@@ -97,29 +100,27 @@ export function TransactionTimeline({
               const deleteHandler =
                 canDelete && !isDeleting
                   ? () => {
-                    const entryKind = isIncome ? "income entry" : "expense";
-                    void runConfirmedAction(
-                      confirm,
-                      {
-                        title: pendingSync
-                          ? "Remove offline entry?"
-                          : "Delete this entry?",
-                        description: pendingSync
-                          ? `Remove "${title}" (${formatNpr(total)}) from this device. It has not synced yet.`
-                          : `Remove "${title}" (${formatNpr(total)}) from your activity. This ${entryKind} will be permanently deleted.`,
-                        confirmLabel: pendingSync ? "Remove" : "Delete",
-                        cancelLabel: "Keep",
-                        tone: "destructive",
-                      },
-                      () => onDelete(tx.id),
-                    );
-                  }
+                      const entryKind = isIncome ? "income entry" : "expense";
+                      void runConfirmedAction(
+                        confirm,
+                        {
+                          title: pendingSync
+                            ? "Remove offline entry?"
+                            : "Delete this entry?",
+                          description: pendingSync
+                            ? `Remove "${title}" (${formatNpr(total)}) from this device. It has not synced yet.`
+                            : `Remove "${title}" (${formatNpr(total)}) from your activity. This ${entryKind} will be permanently deleted.`,
+                          confirmLabel: pendingSync ? "Remove" : "Delete",
+                          cancelLabel: "Keep",
+                          tone: "destructive",
+                        },
+                        () => onDelete(tx.id),
+                      );
+                    }
                   : undefined;
 
               const editHandler =
-                canDelete && !isDeleting && onEdit
-                  ? () => onEdit(tx)
-                  : undefined;
+                canDelete && !isDeleting && onEdit ? () => onEdit(tx) : undefined;
 
               return (
                 <TransactionActivityCard
@@ -135,9 +136,7 @@ export function TransactionTimeline({
                   amount={
                     isIncome ? (
                       <>
-                        <span className="text-on-secondary-container">
-                          {formatNpr(total - tip)}
-                        </span>{" "}
+                        <Amount value={total - tip} tone="in" />{" "}
                         {tip > 0 ? (
                           <span className="text-sm font-normal text-on-surface-variant">
                             + {formatNpr(tip)}
@@ -145,16 +144,14 @@ export function TransactionTimeline({
                         ) : null}
                       </>
                     ) : (
-                      <span className="text-on-tertiary-container">
-                        - {formatNpr(total)}
-                      </span>
+                      <Amount value={total} tone="out" />
                     )
                   }
                   icon={Icon}
                   iconWrapClassName={
                     isIncome
                       ? "bg-secondary-container text-on-secondary-container"
-                      : "bg-surface-container-high text-tertiary"
+                      : "bg-tertiary-container text-on-tertiary-container"
                   }
                   borderClassName={
                     isIncome ? "border-l-secondary" : "border-l-tertiary"

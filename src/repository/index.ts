@@ -7,6 +7,7 @@ import { CustomerRepository } from "@/repository/customer.repository";
 import { BusinessRepository } from "@/repository/business.repository";
 import { BusinessSettingRepository } from "@/repository/business-setting.repository";
 import { ExpenseCategoryRepository } from "@/repository/expense-category.repository";
+import { KioskRepository } from "@/repository/kiosk.repository";
 import { ServiceCatalogRepository } from "@/repository/service-catalog.repository";
 import { TransactionRepository } from "@/repository/transaction.repository";
 import type { Database } from "@/types/database";
@@ -22,6 +23,7 @@ export type Repositories = {
   businessPaymentMethod: BusinessPaymentMethodRepository;
   customer: CustomerRepository;
   customerPhoto: CustomerPhotoRepository;
+  kiosk: KioskRepository;
 };
 
 export function createRepositories(supabase: SupabaseClient<Database>): Repositories {
@@ -36,6 +38,7 @@ export function createRepositories(supabase: SupabaseClient<Database>): Reposito
     businessPaymentMethod: new BusinessPaymentMethodRepository(supabase),
     customer: new CustomerRepository(supabase),
     customerPhoto: new CustomerPhotoRepository(supabase),
+    kiosk: new KioskRepository(supabase),
   };
 }
 

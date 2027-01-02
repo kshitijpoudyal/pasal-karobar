@@ -6,6 +6,7 @@ import { useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
+  Hourglass,
   LayoutGrid,
   LogOut,
   Plus,
@@ -19,6 +20,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { APP_NAME, APP_TAGLINE } from "@/constants/app";
 import { useRecordTransactionModal } from "@/features/transactions";
+import { useHasKiosk } from "@/hooks/queries/use-kiosk-queries";
 import { cn } from "@/lib/utils";
 import { appShellTransitionClass, useAppNav } from "@/providers/app-nav-provider";
 import { useAuth } from "@/providers/auth-provider";
@@ -37,7 +39,13 @@ const OWNER_LEFT_NAV_ITEM = {
   icon: UserCog,
 } as const;
 
-const NEW_ENTRY_LABEL = "NEW ENTRY";
+const WAITING_LEFT_NAV_ITEM = {
+  href: "/waiting",
+  label: "Waiting",
+  icon: Hourglass,
+} as const;
+
+const NEW_ENTRY_LABEL = "New entry";
 
 /** Fixed left navigation — single layout used on every app screen (Dashboard reference). */
 export function AppLeftNav() {
@@ -48,13 +56,15 @@ export function AppLeftNav() {
   const { collapsed, toggleCollapsed, navWidthClass } = useAppNav();
   const [signingOut, setSigningOut] = useState(false);
 
-  const navItems = isOwner
-    ? [
-        ...APP_LEFT_NAV_ITEMS.slice(0, 3),
-        OWNER_LEFT_NAV_ITEM,
-        ...APP_LEFT_NAV_ITEMS.slice(3),
-      ]
-    : APP_LEFT_NAV_ITEMS;
+  const hasKiosk = useHasKiosk();
+
+  const navItems = [
+    ...APP_LEFT_NAV_ITEMS.slice(0, 2),
+    ...(hasKiosk ? [WAITING_LEFT_NAV_ITEM] : []),
+    ...APP_LEFT_NAV_ITEMS.slice(2, 3),
+    ...(isOwner ? [OWNER_LEFT_NAV_ITEM] : []),
+    ...APP_LEFT_NAV_ITEMS.slice(3),
+  ];
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -132,7 +142,7 @@ export function AppLeftNav() {
                 "squircle flex flex-row items-center gap-4 py-4 transition-colors",
                 collapsed ? "justify-center px-0" : "px-6",
                 active
-                  ? "bg-primary text-on-primary shadow-lg shadow-primary/10"
+                  ? "bg-primary text-on-primary"
                   : "text-on-surface-variant hover:bg-surface-container-high",
               )}
             >
@@ -150,7 +160,7 @@ export function AppLeftNav() {
           onClick={() => openModal()}
           aria-label={NEW_ENTRY_LABEL}
           title={NEW_ENTRY_LABEL}
-          className={cn("w-full shadow-lg hover:shadow-xl", collapsed && "px-0")}
+          className={cn("w-full", collapsed && "px-0")}
         >
           <Plus className="size-5 shrink-0" strokeWidth={2.25} />
           {!collapsed ? NEW_ENTRY_LABEL : null}

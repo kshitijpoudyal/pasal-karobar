@@ -5,13 +5,12 @@ import { useId } from "react";
 import type { UseFormReturn } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
+import { FIELD_LABEL } from "@/components/ui/field";
 import { ServiceIconPicker } from "@/features/settings/components/service-icon-picker";
 import type { RegisterServiceFormValues } from "@/features/settings/hooks/use-service-catalog-section";
 import { useBackdropDismiss, useEscapeKey } from "@/hooks/use-modal-dismiss";
 import { usePresence } from "@/hooks/use-presence";
 import { cn } from "@/lib/utils";
-
-const FIELD_LABEL = "block text-xs font-semibold r text-on-surface-variant";
 
 const FIELD_INPUT =
   "font-body w-full border-none bg-surface-container-low py-3 text-base text-on-surface transition-[background-color,box-shadow] placeholder:text-on-surface-variant/50 focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary focus:outline-none rounded-squircle-sm px-4";
@@ -114,7 +113,7 @@ export function RegisterServiceModal({
               </label>
               <div className="relative">
                 <span className="font-body pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-on-surface-variant">
-                  Rs.
+                  रू
                 </span>
                 <input
                   id={priceFieldId}

@@ -8,6 +8,7 @@ import { CustomerPhotoService } from "@/services/customer-photo.service";
 import { CustomerService } from "@/services/customer.service";
 import { DashboardService } from "@/services/dashboard.service";
 import { ExpenseCategoryService } from "@/services/expense-category.service";
+import { KioskService } from "@/services/kiosk.service";
 import { OwnerGuard } from "@/services/owner-guard";
 import { ServiceCatalogService } from "@/services/service-catalog.service";
 import { StaffStatsService } from "@/services/staff-stats.service";
@@ -25,6 +26,7 @@ export type AppServices = {
   customerPhoto: CustomerPhotoService;
   dashboard: DashboardService;
   staffStats: StaffStatsService;
+  kiosk: KioskService;
 };
 
 export function createServices(repositories: Repositories): AppServices {
@@ -75,6 +77,7 @@ export function createServices(repositories: Repositories): AppServices {
     customerPhoto,
     dashboard: new DashboardService(transaction, serviceCatalog, business, customer),
     staffStats: new StaffStatsService(repositories.transaction, ownerGuard),
+    kiosk: new KioskService(repositories.kiosk),
   };
 }
 
@@ -89,6 +92,7 @@ export {
   CustomerPhotoService,
   CustomerService,
   ExpenseCategoryService,
+  KioskService,
   ServiceCatalogService,
   TransactionService,
   DashboardService,

@@ -75,4 +75,11 @@ export const queryKeys = {
       [...queryKeys.profiles.all, "by-ids", ...userIds] as const,
   },
   staff: staffQueryKeys,
+  kiosk: {
+    all: ["kiosk"] as const,
+    devices: (businessId: string) =>
+      [...queryKeys.kiosk.all, "devices", businessId] as const,
+    openVisits: (businessId: string, dateKey: string) =>
+      [...queryKeys.kiosk.all, "open-visits", businessId, dateKey] as const,
+  },
 } as const;

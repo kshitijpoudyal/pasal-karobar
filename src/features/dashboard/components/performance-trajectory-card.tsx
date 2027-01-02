@@ -1,5 +1,6 @@
 "use client";
 
+import { Card } from "@/components/ui/card";
 import type { TrajectoryPoint } from "@/services/dashboard-summary";
 import { useAmountFormat } from "@/hooks/use-amount-format";
 import { cn } from "@/lib/utils";
@@ -24,7 +25,7 @@ export function PerformanceTrajectoryCard({
   }, null);
 
   return (
-    <div className="squircle col-span-12 flex flex-col bg-surface-container-low p-6 shadow-natural-ink xl:col-span-8 xl:p-10 xl:shadow-none">
+    <Card className="col-span-12 flex flex-col xl:col-span-8">
       <div className="mb-6 flex items-center justify-between lg:mb-10">
         <h3 className="font-headline text-xl font-medium text-on-surface lg:font-headline-md lg:text-headline-md">
           {title}
@@ -79,7 +80,7 @@ export function PerformanceTrajectoryCard({
                       title={`Income ${formatCompactNpr(point.income)}`}
                     />
                     {isPeak ? (
-                      <div className="squircle absolute -top-11 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap bg-on-surface px-3 py-1.5 text-xs font-bold r text-surface-bright sm:block">
+                      <div className="squircle absolute -top-11 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap bg-on-surface px-3 py-1.5 text-xs font-bold text-surface-bright sm:block">
                         {formatCompactNpr(point.income)}
                       </div>
                     ) : null}
@@ -116,6 +117,6 @@ export function PerformanceTrajectoryCard({
           </div>
         </div>
       )}
-    </div>
+    </Card>
   );
 }

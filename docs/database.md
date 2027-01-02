@@ -220,6 +220,16 @@ Members can read profiles of users in the same business. Used for **Logged by {n
 
 ---
 
+## Kiosk (`kiosk_devices`, `kiosk_visits`, `kiosk_visit_services`)
+
+- `kiosk_devices`: one row per tablet. Holds only hashes of the one-time code and the token; members can't read either.
+- `kiosk_visits`: one row per check-in, with a daily `ticket_number` and a `status`: `WAITING`, `READY_TO_PAY`, `PAID` or `REMOVED`. `transaction_id` is unique.
+- `kiosk_visit_services`: the services on a visit, with name and price copied at check-in.
+
+The tablet is signed out and has no table access. It calls `kiosk_pair`, `kiosk_menu`, `kiosk_check_in`, `kiosk_open_visits` and `kiosk_request_payment`. Each checks the code or token, and none returns a phone number or writes a transaction. Income is added only when a member calls `kiosk_record_payment`, which runs under their own RLS. The owner adds a tablet with `create_kiosk_device`.
+
+---
+
 # Migrations
 
 SQL migrations live in `supabase/migrations/`.
@@ -233,6 +243,7 @@ SQL migrations live in `supabase/migrations/`.
 | `20260808120000_customers.sql`                      | `customers` table; `transactions.customer_id`; RLS                         |
 | `20260809140000_customer_profile_photos.sql`        | `profile_note`; `customer_photos`; Storage bucket `customer-photos`        |
 | `20260812120000_staff_profiles_and_attribution.sql` | `profiles`, `business_members.role`, `transactions.recorded_by_user_id`, attribution trigger |
+| `20270102120000_kiosk.sql` | Kiosk tables, access rules and functions |
 
 Apply with the Supabase CLI (`supabase db push`) or the SQL editor in the Supabase dashboard.
 

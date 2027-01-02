@@ -32,7 +32,7 @@ export function LoginScreen() {
   const isSignUp = mode === "signUp";
 
   return (
-    <div className="login-screen font-body-md text-on-surface flex min-h-screen flex-col bg-[#faf9fc]">
+    <div className="login-screen font-body-md text-on-surface flex min-h-screen flex-col bg-surface">
       <header className="mx-auto flex w-full max-w-[1440px] items-center justify-center px-5 py-8 md:px-16">
         <div className="flex items-center gap-4">
           <AppLogoMark />
@@ -215,7 +215,7 @@ export function LoginScreen() {
 
 export function LoginLoadingScreen() {
   return (
-    <div className="login-screen font-body-md flex min-h-screen flex-col items-center justify-center bg-[#faf9fc] text-on-surface-variant">
+    <div className="login-screen font-body-md flex min-h-screen flex-col items-center justify-center bg-surface text-on-surface-variant">
       <div className="flex flex-col items-center gap-4">
         <AppLogoMark className="opacity-60" />
         <p className="text-label-sm st">Checking session…</p>

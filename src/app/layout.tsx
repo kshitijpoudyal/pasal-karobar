@@ -26,10 +26,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbf9f3" },
-    { media: "(prefers-color-scheme: dark)", color: "#1e3a5f" },
-  ],
+  themeColor: "#ebf0f7",
 };
 
 export default function RootLayout({
@@ -38,14 +35,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${mukta.variable} light`} suppressHydrationWarning>
+    <html lang="en" className={mukta.variable}>
       <body className="font-body font-normal antialiased">
         <AppProviders>{children}</AppProviders>
         {/* Counts public page views without cookies. Add new signed-in routes to data-skip. */}
         <Script
           src="https://admin.kshitijstudio.com/count.js"
           strategy="afterInteractive"
-          data-skip="/activity /customers /settings /staff-manager"
+          data-skip="/activity /customers /settings /staff-manager /waiting /kiosk"
         />
       </body>
     </html>

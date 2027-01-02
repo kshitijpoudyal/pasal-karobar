@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Loader2, Trash2 } from "lucide-react";
 
 import { runConfirmedAction, useConfirmDrawer } from "@/components/confirm-drawer";
+import { FIELD_LABEL } from "@/components/ui/field";
 import { MAX_CUSTOMER_PHOTOS } from "@/constants/customer-photos";
 import { CustomerPhotoAddControls } from "@/features/customers/components/customer-photo-add-controls";
 import {
@@ -18,8 +19,6 @@ import {
   CustomerPhotoValidationError,
 } from "@/services/customer-photo.service";
 import { fileToArrayBuffer, resizeImageFileForUpload } from "@/utils/image-resize";
-
-const FIELD_LABEL = "font-body block text-xs font-medium text-on-surface-variant";
 
 type CustomerProfilePhotosProps = {
   businessId: string;

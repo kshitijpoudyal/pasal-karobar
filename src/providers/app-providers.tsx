@@ -1,7 +1,8 @@
 "use client";
 
+import { usePathname } from "next/navigation";
+
 import { QueryProvider } from "@/providers/query-provider";
-import { ThemeProvider } from "@/providers/theme-provider";
 import { AuthProvider } from "@/providers/auth-provider";
 import { BusinessProvider } from "@/providers/business-provider";
 import { ActiveMemberProvider } from "@/providers/active-member-provider";
@@ -20,34 +21,36 @@ type AppProvidersProps = {
 };
 
 export function AppProviders({ children }: AppProvidersProps) {
+  // The customer tablet is never signed in, so it loads none of the shop's data.
+  const isKiosk = usePathname() === "/kiosk";
+  if (isKiosk) return children;
+
   return (
-    <ThemeProvider>
-      <QueryProvider>
-        <PwaInstallProvider>
-          <AuthProvider>
-            <BusinessProvider>
-              <ActiveMemberProvider>
-                <SupabaseGate>
-                  <BusinessGate>
-                    <ConnectivityProvider>
-                      <AppNavProvider>
-                        <AmountVisibilityProvider>
-                          <ConfirmDrawerProvider>
-                            <RecordTransactionModalProvider>
-                              {children}
-                              <ToastViewport />
-                            </RecordTransactionModalProvider>
-                          </ConfirmDrawerProvider>
-                        </AmountVisibilityProvider>
-                      </AppNavProvider>
-                    </ConnectivityProvider>
-                  </BusinessGate>
-                </SupabaseGate>
-              </ActiveMemberProvider>
-            </BusinessProvider>
-          </AuthProvider>
-        </PwaInstallProvider>
-      </QueryProvider>
-    </ThemeProvider>
+    <QueryProvider>
+      <PwaInstallProvider>
+        <AuthProvider>
+          <BusinessProvider>
+            <ActiveMemberProvider>
+              <SupabaseGate>
+                <BusinessGate>
+                  <ConnectivityProvider>
+                    <AppNavProvider>
+                      <AmountVisibilityProvider>
+                        <ConfirmDrawerProvider>
+                          <RecordTransactionModalProvider>
+                            {children}
+                            <ToastViewport />
+                          </RecordTransactionModalProvider>
+                        </ConfirmDrawerProvider>
+                      </AmountVisibilityProvider>
+                    </AppNavProvider>
+                  </ConnectivityProvider>
+                </BusinessGate>
+              </SupabaseGate>
+            </ActiveMemberProvider>
+          </BusinessProvider>
+        </AuthProvider>
+      </PwaInstallProvider>
+    </QueryProvider>
   );
 }

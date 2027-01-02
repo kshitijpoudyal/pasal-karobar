@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
 
+import { FIELD_LABEL } from "@/components/ui/field";
 import { MAX_CUSTOMER_PHOTOS } from "@/constants/customer-photos";
 import type { AllowedCustomerPhotoMimeType } from "@/constants/customer-photos";
 import { CustomerPhotoAddControls } from "@/features/customers/components/customer-photo-add-controls";
@@ -11,8 +12,6 @@ import {
   CustomerPhotoValidationError,
 } from "@/services/customer-photo.service";
 import { fileToArrayBuffer, resizeImageFileForUpload } from "@/utils/image-resize";
-
-const FIELD_LABEL = "font-body block text-xs font-medium text-on-surface-variant";
 
 export type PendingCustomerPhoto = {
   localId: string;

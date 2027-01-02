@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 
 import { QueryState } from "@/components/layout/query-state";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { useRecordTransactionModal } from "@/features/transactions";
 import { useAuth } from "@/providers/auth-provider";
 import { useActiveBusiness } from "@/providers/business-provider";
@@ -71,23 +72,14 @@ export function DashboardEmptyHint() {
   const { openModal } = useRecordTransactionModal();
 
   return (
-    <div className="squircle border border-dashed border-outline-variant bg-surface-container-low p-8 text-center">
-      <p className="font-headline text-lg font-semibold text-on-surface">
-        No transactions in this period
-      </p>
-      <p className="mt-2 text-sm text-on-surface-variant">
-        Record income or expenses to populate the dashboard. Try a wider period filter
-        if you expect older data.
-      </p>
-      <Button
-        type="button"
-        variant="primary"
-        size="cta"
-        className="mt-6"
-        onClick={() => openModal()}
-      >
-        Record transaction
-      </Button>
-    </div>
+    <EmptyState
+      title="No transactions in this period"
+      description="Record income or expenses to fill the dashboard, or choose a longer period."
+      action={
+        <Button type="button" variant="primary" size="cta" onClick={() => openModal()}>
+          Record transaction
+        </Button>
+      }
+    />
   );
 }

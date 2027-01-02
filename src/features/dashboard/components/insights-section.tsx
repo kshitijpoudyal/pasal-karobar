@@ -60,9 +60,7 @@ function InsightCard({
       )}
     >
       <div className="relative z-10">
-        <p className="text-label-sm mb-2 font-bold tracking-widest opacity-70">
-          {category}
-        </p>
+        <p className="text-label-sm mb-2 font-bold opacity-80">{category}</p>
         <h4 className="mb-2 text-xl font-bold md:text-2xl">{title}</h4>
         <p className="text-sm leading-relaxed opacity-90">{body}</p>
       </div>
@@ -111,7 +109,7 @@ export function CuratedInsightsPanel(props: CuratedInsightsPanelProps) {
           title={busiestDayOfWeek?.dayLabel ?? "—"}
           body={dayBody}
           icon={Sparkles}
-          className="bg-[#F3E5F5] text-[#4A148C]"
+          className="bg-primary-fixed text-on-primary-fixed"
           mobile
         />
         <InsightCard
@@ -123,7 +121,7 @@ export function CuratedInsightsPanel(props: CuratedInsightsPanelProps) {
           }
           body={weekBody}
           icon={CalendarDays}
-          className="bg-[#E3F2FD] text-[#0D47A1]"
+          className="bg-primary-fixed text-on-primary-fixed"
           mobile
         />
         <InsightCard
@@ -135,7 +133,7 @@ export function CuratedInsightsPanel(props: CuratedInsightsPanelProps) {
           }
           body={hourBody}
           icon={Clock}
-          className="bg-[#FFF3E0] text-[#E65100]"
+          className="bg-primary-fixed text-on-primary-fixed"
           mobile
         />
       </div>
@@ -145,7 +143,7 @@ export function CuratedInsightsPanel(props: CuratedInsightsPanelProps) {
           title={busiestDayOfWeek?.dayLabel ?? "—"}
           body={dayBody}
           icon={Sparkles}
-          className="bg-[#F3E5F5] text-[#4A148C]"
+          className="bg-primary-fixed text-on-primary-fixed"
         />
         <InsightCard
           category="Busiest week of month"
@@ -156,7 +154,7 @@ export function CuratedInsightsPanel(props: CuratedInsightsPanelProps) {
           }
           body={weekBody}
           icon={CalendarDays}
-          className="bg-[#E3F2FD] text-[#0D47A1]"
+          className="bg-primary-fixed text-on-primary-fixed"
         />
         <InsightCard
           category="Busiest hour range"
@@ -167,7 +165,7 @@ export function CuratedInsightsPanel(props: CuratedInsightsPanelProps) {
           }
           body={hourBody}
           icon={Clock}
-          className="bg-[#FFF3E0] text-[#E65100]"
+          className="bg-primary-fixed text-on-primary-fixed"
         />
       </div>
     </div>

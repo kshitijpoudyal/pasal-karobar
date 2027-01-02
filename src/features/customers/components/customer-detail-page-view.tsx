@@ -11,7 +11,7 @@ import { EditCustomerProfileModal } from "@/features/customers/components/edit-c
 import { CustomerProfilePhotoGallery } from "@/features/customers/components/customer-profile-photo-gallery";
 import { CustomerVisitsList } from "@/features/customers/components/customer-visits-list";
 import { useCustomerDetailPage } from "@/features/customers/hooks/use-customer-detail-page";
-import { useAmountFormat } from "@/hooks/use-amount-format";
+import { Amount } from "@/components/ui/amount";
 import { useRecordTransactionModal } from "@/features/transactions";
 
 type CustomerDetailPageViewProps = {
@@ -23,7 +23,6 @@ export function CustomerDetailPageView({
 }: CustomerDetailPageViewProps) {
   const page = useCustomerDetailPage(phoneRouteParam);
   const { openModal } = useRecordTransactionModal();
-  const { formatNprNumber } = useAmountFormat();
   const [editOpen, setEditOpen] = useState(false);
 
   const title = page.customer?.name?.trim() || page.displayPhone || "Customer";
@@ -39,7 +38,7 @@ export function CustomerDetailPageView({
   return (
     <AppShell
       desktopHeaderTitle={title}
-      shellClassName="curator-activity text-on-surface"
+      shellClassName="text-on-surface"
       mainClassName="flex min-h-0 flex-col"
     >
       <div className="flex min-h-0 flex-1 flex-col gap-6 px-5 py-6 lg:gap-8 lg:p-12">
@@ -134,8 +133,7 @@ export function CustomerDetailPageView({
                     Total revenue
                   </span>
                   <span className="font-headline text-2xl font-bold text-primary lg:text-3xl">
-                    <span className="text-lg">रू </span>
-                    {formatNprNumber(page.revenue)}
+                    <Amount value={page.revenue} />
                   </span>
                 </div>
               </div>
