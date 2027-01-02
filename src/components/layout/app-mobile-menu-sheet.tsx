@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut, UserCog, X } from "lucide-react";
+import { Hourglass, LogOut, UserCog, X } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { PwaInstallCard } from "@/components/pwa/pwa-install-card";
+import { useHasKiosk } from "@/hooks/queries/use-kiosk-queries";
 import { useEscapeKey } from "@/hooks/use-modal-dismiss";
 import { usePresence } from "@/hooks/use-presence";
 import { cn } from "@/lib/utils";
@@ -22,6 +23,7 @@ export function AppMobileMenuSheet({ open, onClose }: AppMobileMenuSheetProps) {
   const pathname = usePathname();
   const { signOut } = useAuth();
   const { isOwner } = useActiveMember();
+  const hasKiosk = useHasKiosk();
   const [signingOut, setSigningOut] = useState(false);
   useEscapeKey(open, onClose);
   const { isRendered, isClosing } = usePresence(open);
@@ -75,6 +77,21 @@ export function AppMobileMenuSheet({ open, onClose }: AppMobileMenuSheetProps) {
         </div>
         <div className="flex flex-col gap-2 p-4">
           <PwaInstallCard variant="compact" />
+          {hasKiosk ? (
+            <Link
+              href="/waiting"
+              onClick={onClose}
+              className={cn(
+                "squircle flex h-12 w-full items-center gap-3 px-4 text-sm font-medium transition-colors",
+                pathname.startsWith("/waiting")
+                  ? "bg-primary-container text-on-primary-container"
+                  : "text-on-surface-variant hover:bg-surface-container-high",
+              )}
+            >
+              <Hourglass className="size-5 shrink-0" strokeWidth={1.75} />
+              Waiting
+            </Link>
+          ) : null}
           {isOwner ? (
             <Link
               href="/staff-manager"

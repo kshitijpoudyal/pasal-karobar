@@ -171,6 +171,16 @@ export const upsertBusinessSettingSchema = z.object({
   setting_value: z.string().max(4000),
 });
 
+export const kioskDeviceNameSchema = z.string().trim().min(1).max(60);
+
+export const recordKioskPaymentSchema = z.object({
+  visitId: z.string().uuid(),
+  paymentMethodId: z.string().uuid(),
+  subtotal: z.number().positive(),
+  tip: z.number().nonnegative(),
+});
+
+export type RecordKioskPaymentInput = z.infer<typeof recordKioskPaymentSchema>;
 export type CreateBusinessInput = z.infer<typeof createBusinessSchema>;
 export type UpdateBusinessInput = z.infer<typeof updateBusinessSchema>;
 export type CreateServiceInput = z.infer<typeof createServiceSchema>;

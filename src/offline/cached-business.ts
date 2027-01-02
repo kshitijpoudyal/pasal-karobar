@@ -24,3 +24,9 @@ export function readCachedBusiness(): Business | null {
     return null;
   }
 }
+
+export function clearCachedBusiness(): void {
+  if (typeof window === "undefined") return;
+  window.localStorage.removeItem(LAST_BUSINESS_ID_KEY);
+  window.localStorage.removeItem(LAST_BUSINESS_JSON_KEY);
+}

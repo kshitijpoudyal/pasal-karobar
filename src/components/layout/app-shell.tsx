@@ -9,6 +9,7 @@ import { AppMobileMenuProvider } from "@/components/layout/app-mobile-menu-provi
 import { AppMobileTopBar } from "@/components/layout/app-mobile-top-bar";
 import { AppPageHeader } from "@/components/layout/app-page-header";
 import { OfflineStatusBanner } from "@/components/layout/offline-status-banner";
+import { KioskReadyBanner } from "@/features/waiting/components/kiosk-ready-banner";
 import { cn } from "@/lib/utils";
 
 type AppShellProps = {
@@ -46,6 +47,7 @@ export function AppShell({
             <AppPageHeader title={desktopHeaderTitle} />
           </div>
           <OfflineStatusBanner />
+          <KioskReadyBanner />
           {children}
         </AppMain>
         <AppMobileBottomNav />

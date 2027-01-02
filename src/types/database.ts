@@ -268,6 +268,76 @@ export type StaffMemberRow = BusinessMember & {
   profile: Profile | null;
 };
 
+/** A customer tablet. The pairing code and token hashes are not readable by members. */
+export type KioskDevice = {
+  id: string;
+  business_id: string;
+  name: string;
+  pairing_expires_at: string | null;
+  paired_at: string | null;
+  last_seen_at: string | null;
+  created_at: string;
+};
+
+export type KioskVisitStatus = "WAITING" | "READY_TO_PAY" | "PAID" | "REMOVED";
+
+export type KioskVisit = {
+  id: string;
+  business_id: string;
+  kiosk_device_id: string | null;
+  visit_date: string;
+  ticket_number: number;
+  customer_name: string;
+  phone_normalized: string | null;
+  subtotal: number;
+  tip: number;
+  payment_method_id: string | null;
+  status: KioskVisitStatus;
+  transaction_id: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type KioskVisitServiceRow = {
+  id: string;
+  visit_id: string;
+  service_id: string | null;
+  service_name: string;
+  price: number;
+  display_order: number;
+};
+
+export type KioskVisitWithServices = KioskVisit & {
+  services: Pick<KioskVisitServiceRow, "service_name" | "price" | "display_order">[];
+};
+
+export type KioskPairingCode = { id: string; code: string; expires_at: string };
+
+/** What the signed-out tablet may see of the shop. */
+export type KioskMenu = {
+  shop_name: string;
+  services: { id: string; name: string; price: number; icon: string | null }[];
+  payment_methods: { id: string; code: PaymentMethod; label: string }[];
+};
+
+export type KioskTicket = {
+  id: string;
+  ticket_number: number;
+  subtotal: number;
+  ahead: number;
+};
+
+/** `name` is the first name and last initial only. */
+export type KioskOpenVisit = {
+  id: string;
+  ticket_number: number;
+  name: string;
+  subtotal: number;
+  services: { name: string; price: number }[];
+};
+
+export type KioskPaymentRequest = { ticket_number: number; total: number };
+
 export type Database = {
   public: {
     Tables: {
@@ -338,6 +408,24 @@ export type Database = {
         Update: Partial<Pick<BusinessMember, "role">>;
         Relationships: [];
       };
+      kiosk_devices: {
+        Row: KioskDevice;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      kiosk_visits: {
+        Row: KioskVisit;
+        Insert: never;
+        Update: Partial<Pick<KioskVisit, "status">>;
+        Relationships: [];
+      };
+      kiosk_visit_services: {
+        Row: KioskVisitServiceRow;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -358,6 +446,41 @@ export type Database = {
       is_business_owner: {
         Args: { p_business_id: string };
         Returns: boolean;
+      };
+      create_kiosk_device: {
+        Args: { p_business_id: string; p_name: string };
+        Returns: KioskPairingCode;
+      };
+      kiosk_pair: { Args: { p_code: string }; Returns: string };
+      kiosk_menu: { Args: { p_token: string }; Returns: KioskMenu };
+      kiosk_check_in: {
+        Args: {
+          p_token: string;
+          p_request_id: string;
+          p_name: string;
+          p_phone: string | null;
+          p_service_ids: string[];
+        };
+        Returns: KioskTicket;
+      };
+      kiosk_open_visits: { Args: { p_token: string }; Returns: KioskOpenVisit[] };
+      kiosk_request_payment: {
+        Args: {
+          p_token: string;
+          p_visit_id: string;
+          p_payment_method_id: string;
+          p_tip: number;
+        };
+        Returns: KioskPaymentRequest;
+      };
+      kiosk_record_payment: {
+        Args: {
+          p_visit_id: string;
+          p_payment_method_id: string;
+          p_subtotal: number;
+          p_tip: number;
+        };
+        Returns: string;
       };
     };
     Enums: {

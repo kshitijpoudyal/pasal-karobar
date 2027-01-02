@@ -14,6 +14,9 @@ Routes live under `src/app/` following Next.js App Router conventions.
 | `/activity` | Activity (transaction timeline) |
 | `/settings` | Settings (business & catalog)   |
 
+| `/waiting`  | Today's kiosk customers; staff record payments |
+| `/kiosk`    | Customer tablet. Public, outside the signed-in app |
+
 ## Planned routes
 
 _TBD._

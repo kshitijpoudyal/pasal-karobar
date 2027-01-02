@@ -2,6 +2,7 @@
 
 import { AppShell } from "@/components/layout/app-shell";
 import { BusinessIdentitySection } from "@/features/settings/components/business-identity-section";
+import { KioskSection } from "@/features/settings/components/kiosk-section";
 import { PaymentMethodsSection } from "@/features/settings/components/payment-methods-section";
 import { ServiceCatalogSection } from "@/features/settings/components/service-catalog-section";
 import { StaffLinkSection } from "@/features/settings/components/staff-link-section";
@@ -32,6 +33,7 @@ export function SettingsPage() {
           <PwaInstallCard />
           <BusinessIdentitySection />
           {isOwner ? <StaffLinkSection /> : null}
+          {isOwner ? <KioskSection /> : null}
           <ServiceCatalogSection />
           <PaymentMethodsSection />
         </div>

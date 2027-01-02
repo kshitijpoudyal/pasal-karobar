@@ -29,6 +29,12 @@ export function isMissingRpcFunctionError(
   );
 }
 
+/** The kiosk tables or functions don't exist yet (20270102120000_kiosk.sql not run). */
+export function isKioskNotInstalledError(error: unknown): boolean {
+  const code = error && typeof error === "object" && "code" in error ? error.code : "";
+  return code === "PGRST202" || code === "PGRST205" || code === "42P01";
+}
+
 export function mapRepositoryError(error: PostgrestError): never {
   if (isMissingRpcFunctionError(error, "create_business_for_owner")) {
     throw new RepositoryError({

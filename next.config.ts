@@ -6,6 +6,9 @@ import { fileURLToPath } from "url";
 const withSerwist = withSerwistInit({
   swSrc: "src/sw.ts",
   swDest: "public/sw.js",
+  // A reload on reconnect would wipe what someone is typing. Queries refetch and the
+  // outbox syncs by themselves.
+  reloadOnOnline: false,
   disable: process.env.NODE_ENV === "development",
 });
 

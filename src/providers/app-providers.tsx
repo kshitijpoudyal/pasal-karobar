@@ -1,5 +1,7 @@
 "use client";
 
+import { usePathname } from "next/navigation";
+
 import { QueryProvider } from "@/providers/query-provider";
 import { AuthProvider } from "@/providers/auth-provider";
 import { BusinessProvider } from "@/providers/business-provider";
@@ -19,6 +21,10 @@ type AppProvidersProps = {
 };
 
 export function AppProviders({ children }: AppProvidersProps) {
+  // The customer tablet is never signed in, so it loads none of the shop's data.
+  const isKiosk = usePathname() === "/kiosk";
+  if (isKiosk) return children;
+
   return (
     <QueryProvider>
       <PwaInstallProvider>

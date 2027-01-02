@@ -42,7 +42,7 @@ export default function RootLayout({
         <Script
           src="https://admin.kshitijstudio.com/count.js"
           strategy="afterInteractive"
-          data-skip="/activity /customers /settings /staff-manager"
+          data-skip="/activity /customers /settings /staff-manager /waiting /kiosk"
         />
       </body>
     </html>
