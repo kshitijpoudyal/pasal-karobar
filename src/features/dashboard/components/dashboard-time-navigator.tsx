@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { PeriodPickerDialog } from "@/components/period-picker";
-import type { PeriodPickerMode } from "@/components/period-picker";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import type { CalendarSystem } from "@/constants/calendar-system";
 import { cn } from "@/lib/utils";
 import {
@@ -56,7 +56,6 @@ export function DashboardTimeNavigator({
   );
   const scrubberLabel = formatDashboardScrubberLabel(
     granularity,
-    anchorDate,
     range,
     timeZone,
     calendarSystem,
@@ -75,37 +74,16 @@ export function DashboardTimeNavigator({
     );
   }
 
-  const pickerMode = granularity as PeriodPickerMode;
-
   return (
     <>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
-        <div
-          className="flex w-full rounded-full border border-outline-variant bg-surface-container-lowest p-1.5 lg:w-1/2 lg:max-w-none"
-          role="tablist"
-          aria-label="Dashboard period"
-        >
-          {GRANULARITIES.map(({ id, label }) => {
-            const selected = granularity === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                onClick={() => onGranularityChange(id)}
-                className={cn(
-                  "min-w-0 flex-1 rounded-full py-2 text-center text-sm font-medium transition-colors",
-                  selected
-                    ? "bg-primary text-on-primary shadow-sm"
-                    : "text-on-surface-variant hover:bg-surface-container-low",
-                )}
-              >
-                {label}
-              </button>
-            );
-          })}
-        </div>
+        <SegmentedTabs
+          options={GRANULARITIES}
+          value={granularity}
+          onChange={onGranularityChange}
+          label="Dashboard period"
+          className="w-full lg:w-1/2"
+        />
 
         <div className="flex max-w-full items-center gap-2 self-start lg:ml-auto lg:shrink-0">
           {onRefreshStats ? (
@@ -137,6 +115,8 @@ export function DashboardTimeNavigator({
 
             <button
               type="button"
+              aria-haspopup="dialog"
+              aria-expanded={pickerOpen}
               onClick={() => setPickerOpen(true)}
               className="font-headline min-w-0 rounded-full px-1.5 py-2 sm:px-4 text-sm font-medium text-on-surface transition-colors hover:bg-surface-container-low"
               aria-label="Choose period"
@@ -161,15 +141,14 @@ export function DashboardTimeNavigator({
 
       {pickerOpen ? (
         <PeriodPickerDialog
-          open
-          mode={pickerMode}
+          mode={granularity}
           anchorDate={anchorDate}
           anchorRef={periodTriggerRef}
           minSelectableDate={minSelectableDate}
           calendarSystem={calendarSystem}
           timeZone={timeZone}
           onClose={() => setPickerOpen(false)}
-          onApply={(date) => onAnchorChange(date)}
+          onApply={onAnchorChange}
         />
       ) : null}
     </>

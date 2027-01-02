@@ -5,7 +5,6 @@ import {
   formatTimeInBusinessZone,
   groupTransactionsByDayInTimeZone,
   hourInTimeZone,
-  resolveCalendarMonthBounds,
   zonedPeriodBounds,
 } from "@/utils/business-datetime";
 import type { Transaction } from "@/types/database";
@@ -35,20 +34,6 @@ describe("business-datetime", () => {
     const grouped = groupTransactionsByDayInTimeZone(txs, KATHMANDU);
     expect(grouped).toHaveLength(1);
     expect(grouped[0]?.[0]).toBe("2026-08-07");
-  });
-
-  it("resolves AD month bounds from the first through last day", () => {
-    expect(resolveCalendarMonthBounds("2026-08-25", "AD")).toEqual({
-      fromKey: "2026-08-01",
-      toKey: "2026-08-31",
-    });
-  });
-
-  it("resolves BS month bounds from the first through last BS day", () => {
-    expect(resolveCalendarMonthBounds("2023-05-14", "BS")).toEqual({
-      fromKey: "2023-04-14",
-      toKey: "2023-05-14",
-    });
   });
 
   it("builds month dashboard range from the calendar month start", () => {

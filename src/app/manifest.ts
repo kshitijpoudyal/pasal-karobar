@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "TBD — see docs/product.md",
     start_url: "/",
     display: "standalone",
-    background_color: "#faf9fc",
+    background_color: "#f7f9fc",
     theme_color: "#022448",
     icons: [
       {

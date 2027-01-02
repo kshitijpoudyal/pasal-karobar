@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { LayoutGrid, Plus, Receipt, Settings, Users } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -29,22 +30,23 @@ function NavTab({
   return (
     <Link
       href={href}
+      aria-current={active ? "page" : undefined}
       className={cn(
         "flex min-w-0 flex-col items-center justify-center py-2 transition-[color,scale] active:scale-90 sm:px-2",
         active
-          ? "text-on-primary-container"
+          ? "font-semibold text-primary"
           : "text-on-surface-variant hover:text-on-surface",
       )}
     >
       <span
         className={cn(
-          "mb-1 flex size-10 items-center justify-center rounded-2xl transition-colors",
-          active && "bg-primary-container",
+          "relative mb-1 flex h-9 w-14 items-center justify-center rounded-full transition-colors duration-200",
+          active && "text-on-primary",
         )}
       >
         <Icon className="size-5 sm:size-6" strokeWidth={active ? 2.25 : 1.75} />
       </span>
-      <span className="text-label-sm max-w-full truncate">{label}</span>
+      <span className="max-w-full truncate text-xs leading-tight">{label}</span>
     </Link>
   );
 }
@@ -58,18 +60,50 @@ function isNavActive(
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+/** Column of each tab in the five-column bar; the middle one is the add button. */
+const TAB_COLUMNS = [0, 1, 3, 4] as const;
+
+/** Every page draws its own bar, so remember where the highlight was to slide from there. */
+let lastColumn: number | null = null;
+
+function useHighlightColumn(pathname: string): number | null {
+  const index = NAV_ITEMS.findIndex((item) =>
+    isNavActive(pathname, item.href, item.match),
+  );
+  const target = TAB_COLUMNS[index] ?? null;
+  const [column, setColumn] = useState(target === null ? null : (lastColumn ?? target));
+
+  useEffect(() => {
+    lastColumn = target;
+    const frame = requestAnimationFrame(() => setColumn(target));
+    return () => cancelAnimationFrame(frame);
+  }, [target]);
+
+  return column;
+}
+
 export function AppMobileBottomNav() {
   const pathname = usePathname();
   const { openModal } = useRecordTransactionModal();
+  const highlightColumn = useHighlightColumn(pathname);
 
   const [dashboard, activity, customers, settings] = NAV_ITEMS;
 
   return (
     <nav
-      className="fixed right-0 bottom-0 left-0 z-50 rounded-t-[24px] border-t border-surface-container-high/80 bg-surface-container-lowest/90 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-4px_24px_rgba(30,58,95,0.08)] backdrop-blur-lg lg:hidden"
+      className="fixed right-0 bottom-0 left-0 z-50 rounded-t-2xl border-t border-outline-variant/60 bg-surface-container-lowest/90 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-lg lg:hidden"
       aria-label="Main"
     >
-      <div className="grid grid-cols-5 items-end gap-0 px-0.5 pt-2 sm:px-1">
+      <div className="relative grid grid-cols-5 items-end pt-2">
+        {highlightColumn !== null ? (
+          <span
+            aria-hidden
+            className="slide-thumb absolute top-4 left-0 flex w-1/5 justify-center"
+            style={{ translate: `${highlightColumn * 100}% 0` }}
+          >
+            <span className="h-9 w-14 rounded-full bg-primary" />
+          </span>
+        ) : null}
         <NavTab
           href={dashboard.href}
           label={dashboard.label}

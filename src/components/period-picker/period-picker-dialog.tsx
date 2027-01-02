@@ -1,659 +1,120 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useEffect, useState, type RefObject } from "react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type RefObject,
+} from "react";
 import { createPortal } from "react-dom";
 
 import {
-  MONTH_LABELS,
-  WEEKDAY_HEADERS,
-  addMonths,
-  anchorBsParts,
-  bsYearPageStartFor,
-  bsYearsOnPage,
-  BS_YEARS_PER_PAGE,
-  calendarCellsForMonth,
-  format,
-  getYear,
-  isBeforeEarliestBsDateKey,
-  isBeforeEarliestBsMonth,
-  isBeforeEarliestBsYear,
-  isBeforeEarliestDay,
-  isBeforeEarliestMonth,
-  isBeforeEarliestYear,
-  isBsYearPageBeforeEarliest,
-  isDayInSelectedWeek,
-  isFutureBsDateKey,
-  isFutureBsMonth,
-  isFutureBsYear,
-  isFutureDay,
-  isFutureMonth,
-  isFutureYear,
-  isSameDay,
-  isSameMonth,
-  isYearPageBeforeEarliest,
-  startOfMonth,
-  startOfDay,
-  stepBsMonthView,
-  subMonths,
-  resolveBsViewParts,
+  clampKey,
+  isLastPage,
+  moveCursor,
+  pageSubtitle,
+  pageTitle,
+  pickerCells,
+  shiftPage,
+  VIEW_FOR_MODE,
+  ZOOM_IN,
+  ZOOM_OUT,
   type PeriodPickerMode,
-  yearPageStartFor,
-  yearsOnPage,
-  YEARS_PER_PAGE,
+  type PickerCell,
+  type PickerView,
 } from "@/components/period-picker/period-picker-utils";
+import { Button } from "@/components/ui/button";
 import type { CalendarSystem } from "@/constants/calendar-system";
 import { useEscapeKey } from "@/hooks/use-modal-dismiss";
-import {
-  DEFAULT_BUSINESS_TIMEZONE,
-  businessTodayDateKey,
-} from "@/utils/business-datetime";
 import { cn } from "@/lib/utils";
-import { clampAnchorToDataBounds } from "@/utils/date-ranges";
 import {
-  bsDateToAnchorDate,
-  bsMonthLabel,
-  calendarCellsForBsMonth,
-} from "@/utils/nepali-calendar";
+  businessTodayDateKey,
+  dateKeyInTimeZone,
+  DEFAULT_BUSINESS_TIMEZONE,
+  startOfZonedDay,
+} from "@/utils/business-datetime";
+import { weekdayHeaders } from "@/utils/calendar";
+import { BS_MIN_DATE_KEY } from "@/utils/nepali-calendar";
 
 export type PeriodPickerDialogProps = {
-  open: boolean;
   mode: PeriodPickerMode;
   anchorDate: Date;
   onClose: () => void;
   onApply: (date: Date) => void;
-  /** When set, popover opens below this element, left-aligned. */
-  anchorRef?: RefObject<HTMLElement | null>;
+  /** The picker opens below this element, left-aligned. */
+  anchorRef: RefObject<HTMLElement | null>;
   /** First calendar day that may be selected (start of oldest transaction). */
   minSelectableDate?: Date | null;
   calendarSystem?: CalendarSystem;
   timeZone?: string;
 };
 
-const PICKER_WIDTH_PX = 272;
+const PICKER_WIDTH_PX = 336;
+const MARGIN_PX = 12;
 
-function usePickerAnchorPosition(
-  open: boolean,
-  anchorRef?: RefObject<HTMLElement | null>,
+const PICKER_LABELS: Record<PeriodPickerMode, { title: string; current: string }> = {
+  day: { title: "Choose a day", current: "Today" },
+  week: { title: "Choose a week", current: "This week" },
+  month: { title: "Choose a month", current: "This month" },
+  year: { title: "Choose a year", current: "This year" },
+};
+
+const PAGE_LABELS: Record<PickerView, string> = {
+  days: "month",
+  months: "year",
+  years: "12 years",
+};
+
+/** Keeps the panel under its anchor, and moves it up when the screen is short. */
+function usePanelPosition(
+  anchorRef: RefObject<HTMLElement | null>,
+  panelRef: RefObject<HTMLDivElement | null>,
 ) {
-  const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
-
-  useEffect(() => {
-    if (!open) {
-      setPosition(null);
-      return;
-    }
-
+  useLayoutEffect(() => {
     function update() {
-      const el = anchorRef?.current;
-      if (!el) {
-        setPosition(null);
-        return;
-      }
-      const rect = el.getBoundingClientRect();
-      const margin = 12;
-      const left = Math.max(
-        margin,
-        Math.min(rect.left, window.innerWidth - PICKER_WIDTH_PX - margin),
-      );
-      setPosition({ top: rect.bottom + 8, left });
+      const anchor = anchorRef.current?.getBoundingClientRect();
+      const panel = panelRef.current;
+      if (!anchor || !panel) return;
+      const maxLeft = window.innerWidth - panel.offsetWidth - MARGIN_PX;
+      const maxTop = window.innerHeight - panel.offsetHeight - MARGIN_PX;
+      panel.style.left = `${Math.max(MARGIN_PX, Math.min(anchor.left, maxLeft))}px`;
+      panel.style.top = `${Math.max(MARGIN_PX, Math.min(anchor.bottom + 8, maxTop))}px`;
     }
 
     update();
+    const observer = new ResizeObserver(update);
+    if (panelRef.current) observer.observe(panelRef.current);
     window.addEventListener("resize", update);
     window.addEventListener("scroll", update, true);
     return () => {
+      observer.disconnect();
       window.removeEventListener("resize", update);
       window.removeEventListener("scroll", update, true);
     };
-  }, [open, anchorRef]);
-
-  return position;
+  }, [anchorRef, panelRef]);
 }
 
-function PickerShell({
-  children,
-  onClose,
-  anchorRef,
-}: {
-  children: React.ReactNode;
-  onClose: () => void;
-  anchorRef?: RefObject<HTMLElement | null>;
-}) {
-  const anchorPosition = usePickerAnchorPosition(true, anchorRef);
-  const isAnchored = Boolean(anchorRef);
-
-  return (
-    <div className="fixed inset-0 z-[200]" role="presentation">
-      <button
-        type="button"
-        className="absolute inset-0 bg-transparent"
-        aria-label="Close picker"
-        onClick={onClose}
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        className={cn(
-          "period-picker-glass z-10 overflow-hidden rounded-2xl border border-surface-container-highest/20 p-0.5 shadow-natural-ink",
-          isAnchored
-            ? "fixed"
-            : "absolute top-1/2 left-1/2 w-[calc(100%-2.5rem)] max-w-[272px] -translate-x-1/2 -translate-y-1/2",
-        )}
-        style={
-          isAnchored && anchorPosition
-            ? {
-                top: anchorPosition.top,
-                left: anchorPosition.left,
-                width: PICKER_WIDTH_PX,
-              }
-            : isAnchored
-              ? { visibility: "hidden" as const, width: PICKER_WIDTH_PX }
-              : undefined
-        }
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="flex flex-col gap-4 rounded-[14px] bg-surface p-4">
-          {children}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function DayWeekPickerBody({
-  mode,
-  anchorDate,
-  viewMonth,
-  setViewMonth,
-  minSelectableDate,
-  onSelect,
-}: {
-  mode: "day" | "week";
-  anchorDate: Date;
-  viewMonth: Date;
-  setViewMonth: (date: Date) => void;
-  minSelectableDate: Date | null;
-  onSelect: (date: Date) => void;
-}) {
-  const today = startOfDay(new Date());
-  const cells = calendarCellsForMonth(viewMonth);
-  const atEarliestMonth =
-    minSelectableDate &&
-    startOfMonth(viewMonth).getTime() <= startOfMonth(minSelectableDate).getTime();
-
-  return (
-    <>
-      <div className="flex items-center justify-between">
-        <button
-          type="button"
-          aria-label="Previous month"
-          disabled={Boolean(atEarliestMonth)}
-          onClick={() => setViewMonth(subMonths(viewMonth, 1))}
-          className="flex size-8 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container disabled:opacity-30"
-        >
-          <ChevronLeft className="size-4" strokeWidth={1.75} />
-        </button>
-        <h2 className="font-headline text-sm font-medium text-primary">
-          {format(viewMonth, "MMMM yyyy")}
-        </h2>
-        <button
-          type="button"
-          aria-label="Next month"
-          onClick={() => setViewMonth(addMonths(viewMonth, 1))}
-          className="flex size-8 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container"
-        >
-          <ChevronRight className="size-4" strokeWidth={1.75} />
-        </button>
-      </div>
-
-      <div className="w-full">
-        <div className="mb-2 grid grid-cols-7">
-          {WEEKDAY_HEADERS.map((label, index) => (
-            <div
-              key={`${label}-${index}`}
-              className="text-center text-xs font-semibold r text-outline"
-            >
-              {label}
-            </div>
-          ))}
-        </div>
-        <div className="grid grid-cols-7 gap-x-0.5 gap-y-1">
-          {cells.map((day) => {
-            const inMonth = isSameMonth(day, viewMonth);
-            const future = isFutureDay(day, today);
-            const beforeData = isBeforeEarliestDay(day, minSelectableDate);
-            const isToday = isSameDay(day, today);
-            const isSelected = isSameDay(day, anchorDate);
-            const inWeek = isDayInSelectedWeek(day, anchorDate, mode);
-            const notSelectable = !inMonth || future || beforeData;
-            const futureInMonth = inMonth && future;
-            const beforeDataInMonth = inMonth && beforeData;
-
-            return (
-              <button
-                key={day.toISOString()}
-                type="button"
-                aria-disabled={notSelectable || undefined}
-                tabIndex={notSelectable ? -1 : 0}
-                onClick={() => {
-                  if (notSelectable) return;
-                  onSelect(startOfDay(day));
-                }}
-                className={cn(
-                  "flex h-8 w-full items-center justify-center rounded-full text-sm transition-colors",
-                  !inMonth && "pointer-events-none text-outline-variant",
-                  inMonth &&
-                    !future &&
-                    !beforeData &&
-                    "text-on-surface hover:bg-surface-container",
-                  (futureInMonth || beforeDataInMonth) &&
-                    "pointer-events-none cursor-not-allowed text-on-surface-variant",
-                  isToday &&
-                    inMonth &&
-                    !isSelected &&
-                    !beforeData &&
-                    "bg-surface-container-low font-semibold text-primary ring-1 ring-inset ring-outline-variant/30",
-                  mode === "week" &&
-                    inWeek &&
-                    inMonth &&
-                    !isSelected &&
-                    !future &&
-                    !beforeData &&
-                    "bg-surface-container-low/80",
-                  isSelected &&
-                    inMonth &&
-                    !future &&
-                    !beforeData &&
-                    "bg-primary-container font-semibold text-on-primary shadow-sm hover:bg-primary",
-                )}
-              >
-                {format(day, "d")}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    </>
-  );
-}
-
-function MonthPickerBody({
-  anchorDate,
-  viewYear,
-  setViewYear,
-  minSelectableDate,
-  onSelect,
-}: {
-  anchorDate: Date;
-  viewYear: number;
-  setViewYear: (year: number) => void;
-  minSelectableDate: Date | null;
-  onSelect: (date: Date) => void;
-}) {
-  const now = new Date();
-  const draftMonth = anchorDate.getMonth();
-  const draftYear = getYear(anchorDate);
-  const atEarliestYear = minSelectableDate && viewYear <= getYear(minSelectableDate);
-
-  return (
-    <>
-      <div className="flex items-center justify-between border-b border-surface-container pb-3">
-        <button
-          type="button"
-          aria-label="Previous year"
-          disabled={Boolean(atEarliestYear)}
-          onClick={() => setViewYear(viewYear - 1)}
-          className="rounded-full p-0.5 text-on-surface-variant transition-colors hover:text-primary disabled:opacity-30"
-        >
-          <ChevronLeft className="size-5" strokeWidth={1.75} />
-        </button>
-        <h2 className="font-headline text-lg font-medium text-primary">{viewYear}</h2>
-        <button
-          type="button"
-          aria-label="Next year"
-          disabled={viewYear >= getYear(now)}
-          onClick={() => setViewYear(viewYear + 1)}
-          className="rounded-full p-1 text-on-surface-variant transition-colors hover:text-primary disabled:opacity-30"
-        >
-          <ChevronRight className="size-5" strokeWidth={1.75} />
-        </button>
-      </div>
-
-      <div className="grid grid-cols-3 gap-x-2 gap-y-3">
-        {MONTH_LABELS.map((label, monthIndex) => {
-          const selected = draftYear === viewYear && draftMonth === monthIndex;
-          const disabled =
-            isFutureMonth(viewYear, monthIndex, now) ||
-            isBeforeEarliestMonth(viewYear, monthIndex, minSelectableDate);
-          return (
-            <button
-              key={monthIndex}
-              type="button"
-              disabled={disabled}
-              onClick={() =>
-                onSelect(
-                  clampAnchorToDataBounds(
-                    new Date(viewYear, monthIndex, 1, 12),
-                    minSelectableDate,
-                  ),
-                )
-              }
-              className={cn(
-                "rounded-lg py-1.5 text-center text-sm transition-colors",
-                selected
-                  ? "bg-primary-container text-on-primary shadow-sm"
-                  : "text-on-surface-variant hover:bg-surface-container hover:text-primary",
-                disabled && "opacity-40",
-              )}
-            >
-              {label}
-            </button>
-          );
-        })}
-      </div>
-    </>
-  );
-}
-
-function YearPickerBody({
-  anchorDate,
-  pageStart,
-  setPageStart,
-  minSelectableDate,
-  onSelect,
-}: {
-  anchorDate: Date;
-  pageStart: number;
-  setPageStart: (start: number) => void;
-  minSelectableDate: Date | null;
-  onSelect: (date: Date) => void;
-}) {
-  const now = new Date();
-  const draftYear = getYear(anchorDate);
-  const years = yearsOnPage(pageStart);
-  const pageEnd = pageStart + YEARS_PER_PAGE - 1;
-
-  return (
-    <>
-      <div className="flex items-center justify-between">
-        <button
-          type="button"
-          aria-label="Previous years"
-          disabled={isYearPageBeforeEarliest(pageStart, minSelectableDate)}
-          onClick={() => setPageStart(pageStart - YEARS_PER_PAGE)}
-          className="flex size-8 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container disabled:opacity-30"
-        >
-          <ChevronLeft className="size-4" strokeWidth={1.75} />
-        </button>
-        <h2 className="font-headline text-sm font-medium tracking-tight text-primary">
-          {pageStart} – {pageEnd}
-        </h2>
-        <button
-          type="button"
-          aria-label="Next years"
-          disabled={pageStart + YEARS_PER_PAGE > getYear(now)}
-          onClick={() => setPageStart(pageStart + YEARS_PER_PAGE)}
-          className="flex size-8 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container disabled:opacity-30"
-        >
-          <ChevronRight className="size-4" strokeWidth={1.75} />
-        </button>
-      </div>
-
-      <div className="grid grid-cols-3 gap-x-2 gap-y-2">
-        {years.map((year) => {
-          const selected = draftYear === year;
-          const disabled =
-            isFutureYear(year, now) || isBeforeEarliestYear(year, minSelectableDate);
-          return (
-            <button
-              key={year}
-              type="button"
-              disabled={disabled}
-              onClick={() =>
-                onSelect(
-                  clampAnchorToDataBounds(new Date(year, 6, 1, 12), minSelectableDate),
-                )
-              }
-              className={cn(
-                "flex h-9 w-full items-center justify-center rounded-lg text-sm transition-colors",
-                selected
-                  ? "bg-primary-container font-semibold text-on-primary shadow-sm hover:bg-primary"
-                  : "text-on-surface hover:bg-surface-container",
-                disabled && "opacity-40",
-              )}
-            >
-              {year}
-            </button>
-          );
-        })}
-      </div>
-    </>
-  );
-}
-
-function BsDayWeekPickerBody({
-  mode,
-  anchorDate,
-  viewBsYear,
-  viewBsMonth,
-  setViewBs,
-  minSelectableDate,
-  timeZone,
-  onSelect,
-}: {
-  mode: "day" | "week" | "month";
-  anchorDate: Date;
-  viewBsYear: number;
-  viewBsMonth: number;
-  setViewBs: (year: number, month: number) => void;
-  minSelectableDate: Date | null;
-  timeZone: string;
-  onSelect: (date: Date) => void;
-}) {
-  const todayKey = businessTodayDateKey(timeZone);
-  const cells = calendarCellsForBsMonth(viewBsYear, viewBsMonth);
-  const atEarliestMonth = isBeforeEarliestBsMonth(
-    viewBsYear,
-    viewBsMonth,
-    minSelectableDate,
-    timeZone,
-  );
-  const atLatestMonth = isFutureBsMonth(viewBsYear, viewBsMonth, timeZone);
-
-  return (
-    <>
-      <div className="flex items-center justify-between">
-        <button
-          type="button"
-          aria-label="Previous month"
-          disabled={atEarliestMonth}
-          onClick={() => {
-            const next = stepBsMonthView(viewBsYear, viewBsMonth, -1);
-            setViewBs(next.year, next.month);
-          }}
-          className="flex size-8 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container disabled:opacity-30"
-        >
-          <ChevronLeft className="size-4" strokeWidth={1.75} />
-        </button>
-        <h2 className="font-headline text-sm font-medium text-primary">
-          {bsMonthLabel(viewBsMonth)} {viewBsYear}
-        </h2>
-        <button
-          type="button"
-          aria-label="Next month"
-          disabled={atLatestMonth}
-          onClick={() => {
-            const next = stepBsMonthView(viewBsYear, viewBsMonth, 1);
-            setViewBs(next.year, next.month);
-          }}
-          className="flex size-8 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container disabled:opacity-30"
-        >
-          <ChevronRight className="size-4" strokeWidth={1.75} />
-        </button>
-      </div>
-
-      <div className="w-full">
-        <div className="mb-2 grid grid-cols-7">
-          {WEEKDAY_HEADERS.map((label, index) => (
-            <div
-              key={`${label}-${index}`}
-              className="text-center text-xs font-semibold r text-outline"
-            >
-              {label}
-            </div>
-          ))}
-        </div>
-        <div className="grid grid-cols-7 gap-x-0.5 gap-y-1">
-          {cells.map((cell, index) => {
-            if (!cell.adDateKey) {
-              return <div key={`pad-${index}`} className="h-8" />;
-            }
-
-            const dayDate =
-              bsDateToAnchorDate(viewBsYear, viewBsMonth, cell.bsDay, timeZone) ??
-              startOfDay(new Date());
-            const future = isFutureBsDateKey(cell.adDateKey, timeZone);
-            const beforeData = isBeforeEarliestBsDateKey(
-              cell.adDateKey,
-              minSelectableDate,
-              timeZone,
-            );
-            const isToday = cell.adDateKey === todayKey;
-            const isSelected = isSameDay(dayDate, anchorDate);
-            const inWeek = isDayInSelectedWeek(dayDate, anchorDate, mode);
-            const notSelectable = future || beforeData;
-
-            return (
-              <button
-                key={cell.adDateKey}
-                type="button"
-                aria-disabled={notSelectable || undefined}
-                tabIndex={notSelectable ? -1 : 0}
-                onClick={() => {
-                  if (notSelectable) return;
-                  onSelect(dayDate);
-                }}
-                className={cn(
-                  "flex h-8 w-full items-center justify-center rounded-full text-sm transition-colors",
-                  !future &&
-                    !beforeData &&
-                    "text-on-surface hover:bg-surface-container",
-                  (future || beforeData) &&
-                    "pointer-events-none cursor-not-allowed text-on-surface-variant",
-                  isToday &&
-                    !isSelected &&
-                    !beforeData &&
-                    "bg-surface-container-low font-semibold text-primary ring-1 ring-inset ring-outline-variant/30",
-                  mode === "week" &&
-                    inWeek &&
-                    !isSelected &&
-                    !future &&
-                    !beforeData &&
-                    "bg-surface-container-low/80",
-                  isSelected &&
-                    !future &&
-                    !beforeData &&
-                    "bg-primary-container font-semibold text-on-primary shadow-sm hover:bg-primary",
-                )}
-              >
-                {cell.bsDay}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    </>
-  );
-}
-
-function BsYearPickerBody({
-  anchorDate,
-  pageStart,
-  setPageStart,
-  minSelectableDate,
-  timeZone,
-  onSelect,
-}: {
-  anchorDate: Date;
-  pageStart: number;
-  setPageStart: (start: number) => void;
-  minSelectableDate: Date | null;
-  timeZone: string;
-  onSelect: (date: Date) => void;
-}) {
-  const anchorBs = anchorBsParts(anchorDate, timeZone);
-  const years = bsYearsOnPage(pageStart);
-  const pageEnd = pageStart + BS_YEARS_PER_PAGE - 1;
-
-  return (
-    <>
-      <div className="flex items-center justify-between">
-        <button
-          type="button"
-          aria-label="Previous years"
-          disabled={isBsYearPageBeforeEarliest(pageStart, minSelectableDate, timeZone)}
-          onClick={() => setPageStart(pageStart - BS_YEARS_PER_PAGE)}
-          className="flex size-8 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container disabled:opacity-30"
-        >
-          <ChevronLeft className="size-4" strokeWidth={1.75} />
-        </button>
-        <h2 className="font-headline text-sm font-medium tracking-tight text-primary">
-          {pageStart} – {pageEnd}
-        </h2>
-        <button
-          type="button"
-          aria-label="Next years"
-          disabled={isFutureBsYear(pageStart + BS_YEARS_PER_PAGE - 1, timeZone)}
-          onClick={() => setPageStart(pageStart + BS_YEARS_PER_PAGE)}
-          className="flex size-8 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container disabled:opacity-30"
-        >
-          <ChevronRight className="size-4" strokeWidth={1.75} />
-        </button>
-      </div>
-
-      <div className="grid grid-cols-3 gap-x-2 gap-y-2">
-        {years.map((year) => {
-          const selected = anchorBs?.year === year;
-          const disabled =
-            isFutureBsYear(year, timeZone) ||
-            isBeforeEarliestBsYear(year, minSelectableDate, timeZone);
-          return (
-            <button
-              key={year}
-              type="button"
-              disabled={disabled}
-              onClick={() => {
-                const anchor = bsDateToAnchorDate(year, 1, 1, timeZone);
-                if (!anchor) return;
-                onSelect(
-                  clampAnchorToDataBounds(
-                    anchor,
-                    minSelectableDate,
-                    new Date(),
-                    timeZone,
-                  ),
-                );
-              }}
-              className={cn(
-                "flex h-9 w-full items-center justify-center rounded-lg text-sm transition-colors",
-                selected
-                  ? "bg-primary-container font-semibold text-on-primary shadow-sm hover:bg-primary"
-                  : "text-on-surface hover:bg-surface-container",
-                disabled && "opacity-40",
-              )}
-            >
-              {year}
-            </button>
-          );
-        })}
-      </div>
-    </>
-  );
+/** Tab stays inside the panel while it is open. */
+function trapTab(event: KeyboardEvent, panel: HTMLElement | null) {
+  const stops = [
+    ...(panel?.querySelectorAll<HTMLElement>("button:not([tabindex='-1'])") ?? []),
+  ].filter((el) => !(el as HTMLButtonElement).disabled);
+  const first = stops[0];
+  const last = stops.at(-1);
+  if (!first || !last) return;
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
 }
 
 export function PeriodPickerDialog({
-  open,
   mode,
   anchorDate,
   onClose,
@@ -663,111 +124,251 @@ export function PeriodPickerDialog({
   calendarSystem = "AD",
   timeZone = DEFAULT_BUSINESS_TIMEZONE,
 }: PeriodPickerDialogProps) {
-  const useBs = calendarSystem === "BS";
-  const [viewMonth, setViewMonth] = useState(() => startOfMonth(anchorDate));
-  const [viewYear, setViewYear] = useState(() => getYear(anchorDate));
-  const [viewBsYear, setViewBsYear] = useState(
-    () => resolveBsViewParts(anchorDate, timeZone).year,
+  const todayKey = businessTodayDateKey(timeZone);
+  const limits = {
+    minKey: minSelectableDate
+      ? dateKeyInTimeZone(minSelectableDate.toISOString(), timeZone)
+      : BS_MIN_DATE_KEY,
+    maxKey: todayKey,
+  };
+  const selectedKey = clampKey(
+    dateKeyInTimeZone(anchorDate.toISOString(), timeZone),
+    limits,
   );
-  const [viewBsMonth, setViewBsMonth] = useState(
-    () => resolveBsViewParts(anchorDate, timeZone).month,
-  );
-  const [yearPageStart, setYearPageStart] = useState(() =>
-    yearPageStartFor(getYear(anchorDate)),
-  );
-  const [bsYearPageStart, setBsYearPageStart] = useState(() =>
-    bsYearPageStartFor(resolveBsViewParts(anchorDate, timeZone).year),
-  );
+
+  const [view, setView] = useState<PickerView>(VIEW_FOR_MODE[mode]);
+  // The page on screen is always the one that holds the cursor.
+  const [cursorKey, setCursorKey] = useState(selectedKey);
+  const [slide, setSlide] = useState<"back" | "forward" | null>(null);
+
+  const panelRef = useRef<HTMLDivElement>(null);
+  const focusCursor = useRef(true);
+  const [opener] = useState(() => document.activeElement as HTMLElement | null);
+
+  usePanelPosition(anchorRef, panelRef);
+  useEscapeKey(true, onClose);
 
   useEffect(() => {
-    if (!open) return;
+    if (!focusCursor.current) return;
+    focusCursor.current = false;
+    panelRef.current
+      ?.querySelector<HTMLElement>("[data-cursor]")
+      ?.focus({ preventScroll: true });
+  });
 
-    setViewMonth(startOfMonth(anchorDate));
-    setViewYear(getYear(anchorDate));
-    setYearPageStart(yearPageStartFor(getYear(anchorDate)));
+  useEffect(() => () => opener?.focus({ preventScroll: true }), [opener]);
 
-    if (!useBs) return;
+  const cells = pickerCells({
+    view,
+    mode,
+    cursorKey,
+    selectedKey,
+    todayKey,
+    limits,
+    system: calendarSystem,
+  });
+  const title = pageTitle(view, cursorKey, calendarSystem);
+  const subtitle = pageSubtitle(view, cursorKey, calendarSystem);
+  const wider = ZOOM_OUT[view];
+  const labels = PICKER_LABELS[mode];
 
-    const bsView = resolveBsViewParts(anchorDate, timeZone);
-    setViewBsYear(bsView.year);
-    setViewBsMonth(bsView.month);
-    setBsYearPageStart(bsYearPageStartFor(bsView.year));
-  }, [open, anchorDate, timeZone, useBs]);
+  function moveTo(key: string) {
+    const next = clampKey(key, limits);
+    if (pageTitle(view, next, calendarSystem) !== title) {
+      setSlide(next < cursorKey ? "back" : "forward");
+    }
+    setCursorKey(next);
+  }
 
-  useEscapeKey(open, onClose);
-
-  if (!open || typeof document === "undefined") return null;
-
-  function commitSelection(date: Date) {
-    onApply(clampAnchorToDataBounds(date, minSelectableDate, new Date(), timeZone));
+  function commit(key: string) {
+    onApply(startOfZonedDay(key, timeZone));
     onClose();
   }
 
-  const bsDayWeekPicker = (
-    <BsDayWeekPickerBody
-      mode={mode === "week" ? "week" : mode === "month" ? "month" : "day"}
-      anchorDate={anchorDate}
-      viewBsYear={viewBsYear}
-      viewBsMonth={viewBsMonth}
-      setViewBs={(year, month) => {
-        setViewBsYear(year);
-        setViewBsMonth(month);
-      }}
-      minSelectableDate={minSelectableDate}
-      timeZone={timeZone}
-      onSelect={commitSelection}
-    />
+  function pick(cell: PickerCell) {
+    if (view === VIEW_FOR_MODE[mode]) {
+      commit(cell.key);
+      return;
+    }
+    focusCursor.current = true;
+    setSlide(null);
+    setCursorKey(cell.isCursor ? cursorKey : cell.key);
+    setView(ZOOM_IN[view]);
+  }
+
+  function handleGridKeyDown(event: KeyboardEvent) {
+    const next = moveCursor(view, cursorKey, event.key, calendarSystem);
+    if (!next) return;
+    event.preventDefault();
+    focusCursor.current = true;
+    moveTo(next);
+  }
+
+  function pageButton(direction: -1 | 1) {
+    const Icon = direction === -1 ? ChevronLeft : ChevronRight;
+    return (
+      <button
+        type="button"
+        aria-label={`${direction === -1 ? "Previous" : "Next"} ${PAGE_LABELS[view]}`}
+        disabled={isLastPage(view, cursorKey, direction, calendarSystem, limits)}
+        onClick={() => moveTo(shiftPage(view, cursorKey, direction, calendarSystem))}
+        className="flex size-11 shrink-0 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container disabled:opacity-30"
+      >
+        <Icon className="size-5" strokeWidth={1.75} />
+      </button>
+    );
+  }
+
+  const heading = (
+    <span aria-live="polite" className="flex flex-col items-center leading-tight">
+      <span className="flex items-center gap-1 text-base font-semibold text-on-surface">
+        {title}
+        {wider ? <ChevronDown className="size-4" aria-hidden /> : null}
+      </span>
+      {subtitle ? (
+        <span className="text-xs text-on-surface-variant">{subtitle}</span>
+      ) : null}
+    </span>
   );
 
-  const body =
-    mode === "day" || mode === "week" ? (
-      useBs ? (
-        bsDayWeekPicker
-      ) : (
-        <DayWeekPickerBody
-          mode={mode}
-          anchorDate={anchorDate}
-          viewMonth={viewMonth}
-          setViewMonth={setViewMonth}
-          minSelectableDate={minSelectableDate}
-          onSelect={commitSelection}
-        />
-      )
-    ) : mode === "month" ? (
-      useBs ? (
-        bsDayWeekPicker
-      ) : (
-        <MonthPickerBody
-          anchorDate={anchorDate}
-          viewYear={viewYear}
-          setViewYear={setViewYear}
-          minSelectableDate={minSelectableDate}
-          onSelect={commitSelection}
-        />
-      )
-    ) : useBs ? (
-      <BsYearPickerBody
-        anchorDate={anchorDate}
-        pageStart={bsYearPageStart}
-        setPageStart={setBsYearPageStart}
-        minSelectableDate={minSelectableDate}
-        timeZone={timeZone}
-        onSelect={commitSelection}
-      />
-    ) : (
-      <YearPickerBody
-        anchorDate={anchorDate}
-        pageStart={yearPageStart}
-        setPageStart={setYearPageStart}
-        minSelectableDate={minSelectableDate}
-        onSelect={commitSelection}
-      />
-    );
-
   return createPortal(
-    <PickerShell onClose={onClose} anchorRef={anchorRef}>
-      {body}
-    </PickerShell>,
+    <div className="fixed inset-0 z-[200]" role="presentation">
+      <button
+        type="button"
+        tabIndex={-1}
+        className="absolute inset-0 bg-transparent"
+        aria-label="Close picker"
+        onClick={onClose}
+      />
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={labels.title}
+        style={{ width: PICKER_WIDTH_PX }}
+        onKeyDown={(event) => {
+          if (event.key === "Tab") trapTab(event, panelRef.current);
+        }}
+        className="picker-panel fixed flex max-h-[calc(100dvh-1.5rem)] max-w-[calc(100vw-1.5rem)] flex-col gap-2 overflow-x-hidden overflow-y-auto rounded-[20px] border border-outline-variant bg-surface-container-lowest p-3 shadow-natural-ink"
+      >
+        <div className="flex items-center justify-between">
+          {pageButton(-1)}
+          {wider ? (
+            <button
+              type="button"
+              onClick={() => {
+                setSlide(null);
+                setView(wider);
+              }}
+              className="rounded-xl px-3 py-1.5 transition-colors hover:bg-surface-container"
+            >
+              {heading}
+            </button>
+          ) : (
+            heading
+          )}
+          {pageButton(1)}
+        </div>
+
+        {view === "days" ? (
+          <div className="grid grid-cols-7" aria-hidden>
+            {weekdayHeaders(calendarSystem).map((label) => (
+              <span
+                key={label}
+                className="text-center text-xs font-medium text-on-surface-variant"
+              >
+                {label}
+              </span>
+            ))}
+          </div>
+        ) : null}
+
+        <div
+          key={`${view}-${title}`}
+          role="group"
+          aria-label={title}
+          data-slide={slide ?? undefined}
+          onKeyDown={handleGridKeyDown}
+          className={cn(
+            "picker-page grid",
+            view === "days" ? "grid-cols-7 gap-y-1" : "grid-cols-3 gap-2",
+          )}
+        >
+          {cells.map((cell, index) => (
+            <PickerCellButton
+              key={view === "days" ? cell.key : cell.ariaLabel}
+              cell={cell}
+              view={view}
+              weekColumn={mode === "week" && view === "days" ? index % 7 : null}
+              onPick={() => pick(cell)}
+            />
+          ))}
+        </div>
+
+        <Button
+          type="button"
+          variant="ghost"
+          className="h-11 w-full text-sm text-primary"
+          onClick={() => commit(todayKey)}
+        >
+          {labels.current}
+        </Button>
+      </div>
+    </div>,
     document.body,
+  );
+}
+
+function PickerCellButton({
+  cell,
+  view,
+  weekColumn,
+  onPick,
+}: {
+  cell: PickerCell;
+  view: PickerView;
+  /** Set when whole weeks are picked, so a week reads as one bar. */
+  weekColumn: number | null;
+  onPick: () => void;
+}) {
+  const { isSelected, isCurrent, disabled } = cell;
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      tabIndex={cell.isCursor ? 0 : -1}
+      data-cursor={cell.isCursor || undefined}
+      aria-label={cell.ariaLabel}
+      aria-pressed={isSelected}
+      aria-current={isCurrent ? "date" : undefined}
+      onClick={onPick}
+      className={cn(
+        "flex min-w-0 flex-col items-center justify-center leading-none whitespace-nowrap transition-colors",
+        view === "days" ? "h-12 gap-0.5" : "h-14 gap-1",
+        weekColumn === null && "rounded-xl",
+        weekColumn === 0 && "rounded-l-xl",
+        weekColumn === 6 && "rounded-r-xl",
+        isSelected
+          ? "bg-primary text-on-primary"
+          : "text-on-surface enabled:hover:bg-surface-container-high",
+        !isSelected && cell.isOutside && "text-on-surface-variant",
+        !isSelected && isCurrent && "text-primary ring-2 ring-primary/40 ring-inset",
+        disabled && "opacity-40",
+      )}
+    >
+      <span className={cn("text-base", (isSelected || isCurrent) && "font-bold")}>
+        {cell.label}
+      </span>
+      {cell.subLabel ? (
+        <span
+          className={cn(
+            "text-xs",
+            isSelected ? "text-on-primary/85" : "text-on-surface-variant",
+          )}
+        >
+          {cell.subLabel}
+        </span>
+      ) : null}
+    </button>
   );
 }

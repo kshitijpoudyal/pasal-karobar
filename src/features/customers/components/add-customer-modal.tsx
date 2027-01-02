@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import { CirclePlus, Loader2, X } from "lucide-react";
 
+import { FIELD_LABEL } from "@/components/ui/field";
 import {
   CustomerPhotoDraftPicker,
   revokePendingPhotoUrls,
@@ -21,8 +22,6 @@ import {
 } from "@/services/customer.service";
 import { cn } from "@/lib/utils";
 import type { Customer } from "@/types/database";
-
-const FIELD_LABEL = "font-body block text-xs font-medium text-on-surface-variant";
 
 const SQUIRCLE_FIELD_INPUT =
   "font-body w-full border-none bg-transparent p-0 text-lg font-medium text-on-surface outline-none placeholder:text-outline-variant focus:ring-0";
@@ -241,7 +240,7 @@ export function AddCustomerModal({
             type="button"
             disabled={!canSubmit}
             onClick={() => void handleSubmit()}
-            className="font-headline deep-indigo-gradient squircle flex h-16 w-full items-center justify-center gap-3 text-xl font-medium tracking-wide text-white shadow-lg transition-[filter,box-shadow,scale,opacity] hover:brightness-110 hover:shadow-xl active:scale-[0.98] disabled:opacity-60"
+            className="font-headline bg-primary squircle flex h-16 w-full items-center justify-center gap-3 text-xl font-medium tracking-wide text-white shadow-lg transition-[filter,box-shadow,scale,opacity] hover:brightness-110 hover:shadow-xl active:scale-[0.98] disabled:opacity-60"
           >
             {isSaving || createMutation.isPending ? (
               <>

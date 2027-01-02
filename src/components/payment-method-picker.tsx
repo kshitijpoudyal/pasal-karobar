@@ -4,11 +4,10 @@ import type { ReactNode } from "react";
 import { Banknote, Landmark, QrCode } from "lucide-react";
 
 import { PaymentMethodIcon } from "@/components/payment-method-icon";
+import { FIELD_LABEL } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
 import type { BusinessPaymentMethodRecord } from "@/types/database";
 import type { PaymentMethod } from "@/types/database";
-
-const FIELD_LABEL = "font-body block text-xs font-medium text-on-surface-variant";
 
 export type PaymentMethodPickerOption = {
   id: string;
@@ -104,7 +103,7 @@ function renderPickerIcon(
   if (methodCode === "FONEPAY") {
     return (
       <QrCode
-        className={cn(iconSize, "text-tertiary-fixed-dim")}
+        className={cn(iconSize, "text-tertiary")}
         strokeWidth={1.75}
         aria-hidden
       />

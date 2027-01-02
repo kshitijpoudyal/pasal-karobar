@@ -5,7 +5,7 @@ export function CustomersPageView() {
   return (
     <AppShell
       desktopHeaderTitle="Customers"
-      shellClassName="curator-activity text-on-surface selection:bg-primary-fixed selection:text-on-primary-fixed"
+      shellClassName="text-on-surface selection:bg-primary-fixed selection:text-on-primary-fixed"
       mainClassName="flex min-h-0 flex-col overflow-hidden"
     >
       <CustomersMain />

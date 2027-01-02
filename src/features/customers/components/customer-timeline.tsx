@@ -10,7 +10,7 @@ import {
   formatDayLabelForDateKey,
   formatTimeInBusinessZone,
 } from "@/utils/business-datetime";
-import { useAmountFormat } from "@/hooks/use-amount-format";
+import { Amount } from "@/components/ui/amount";
 
 const NO_VISITS_KEY = "__no_visits__";
 
@@ -109,7 +109,6 @@ function CustomerActivityCard({
   onSelect: () => void;
   onRecordForPhone: () => void;
 }) {
-  const { formatNprNumber } = useAmountFormat();
   const title = row.customer.name?.trim() || row.displayPhone;
   const phoneLine = row.customer.name?.trim() ? row.displayPhone : null;
   const timeLabel = row.lastVisitAt
@@ -162,10 +161,11 @@ function CustomerActivityCard({
             </div>
           </div>
         </div>
-        <p className="flex shrink-0 items-baseline gap-0.5 font-bold tracking-tight text-secondary">
-          <span className="text-xs">रू</span>
-          <span className="text-body-md">{formatNprNumber(row.revenue)}</span>
-        </p>
+        <Amount
+          value={row.revenue}
+          tone="in"
+          className="shrink-0 text-base font-bold"
+        />
       </div>
 
       <div
@@ -216,12 +216,11 @@ function CustomerActivityCard({
         </div>
         <div className="flex min-w-0 items-center justify-between gap-3 lg:justify-end lg:gap-6">
           <div className="flex min-w-0 flex-1 items-center justify-between gap-3 lg:min-w-48 lg:flex-none">
-            <p className="shrink-0 text-xs font-medium st text-on-surface-variant lg:text-label-sm">
+            <p className="shrink-0 text-xs font-medium text-on-surface-variant lg:text-label-sm">
               Total spent
             </p>
             <div className="font-headline text-right text-lg font-bold text-on-surface lg:text-xl">
-              <span className="text-sm">रू </span>
-              {formatNprNumber(row.revenue)}
+              <Amount value={row.revenue} />
             </div>
           </div>
         </div>

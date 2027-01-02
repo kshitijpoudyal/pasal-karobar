@@ -10,6 +10,7 @@ import {
   TrendingUp as TrendingUpIcon,
   Users,
 } from "@/features/dashboard/components/dashboard-stat-icons";
+import { Card } from "@/components/ui/card";
 import type { DashboardSummary } from "@/services/dashboard-summary";
 import { useAmountFormat } from "@/hooks/use-amount-format";
 import {
@@ -28,7 +29,7 @@ type KpiCardProps = {
 
 function KpiCard({ icon: Icon, iconClassName, label, value, footer }: KpiCardProps) {
   return (
-    <div className="squircle flex flex-col gap-3 bg-surface-container-low p-6 shadow-natural-ink lg:gap-4 lg:p-8 lg:shadow-none">
+    <Card className="flex flex-col gap-3 lg:gap-4">
       <div className="flex size-10 items-center justify-center rounded-full bg-surface-container-highest lg:hidden">
         <Icon className={cn("size-5", iconClassName)} strokeWidth={1.75} />
       </div>
@@ -41,7 +42,7 @@ function KpiCard({ icon: Icon, iconClassName, label, value, footer }: KpiCardPro
         {value}
       </p>
       {footer}
-    </div>
+    </Card>
   );
 }
 
@@ -68,7 +69,7 @@ function NetProfitFooter({
     <div
       className={cn(
         "text-label-sm flex items-center gap-1 font-semibold",
-        deltaPositive ? "text-on-secondary-container" : "text-error",
+        deltaPositive ? "text-secondary" : "text-tertiary",
       )}
     >
       <DeltaIcon className="size-3.5" strokeWidth={2.25} />

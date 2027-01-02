@@ -5,6 +5,7 @@ import { Pencil, Store } from "lucide-react";
 
 import { QueryState } from "@/components/layout/query-state";
 import { Button } from "@/components/ui/button";
+import { FIELD_LABEL } from "@/components/ui/field";
 import { CALENDAR_SYSTEMS, calendarSystemLabel } from "@/constants/calendar-system";
 import {
   DEFAULT_BUSINESS_TIMEZONE,
@@ -16,8 +17,6 @@ import { cn } from "@/lib/utils";
 
 const fieldClassName =
   "squircle h-14 w-full border-none bg-surface-container-high px-6 font-medium text-on-surface transition-[background-color,box-shadow] outline-none focus:ring-2 focus:ring-primary disabled:cursor-default disabled:opacity-80 disabled:focus:ring-0";
-
-const labelClassName = "px-1 text-xs font-semibold st text-on-surface-variant";
 
 const BUSINESS_TYPES = [
   { value: "BARBER", label: "Barber / men's grooming" },
@@ -111,7 +110,7 @@ export function BusinessIdentitySection() {
           </div>
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
             <div className="space-y-3">
-              <label className={labelClassName} htmlFor="business-name">
+              <label className={FIELD_LABEL} htmlFor="business-name">
                 Business Name
               </label>
               <input
@@ -126,7 +125,7 @@ export function BusinessIdentitySection() {
               ) : null}
             </div>
             <div className="space-y-3">
-              <label className={labelClassName} htmlFor="business-type">
+              <label className={FIELD_LABEL} htmlFor="business-type">
                 Business Type
               </label>
               <select
@@ -143,7 +142,7 @@ export function BusinessIdentitySection() {
               </select>
             </div>
             <div className="space-y-3">
-              <label className={labelClassName} htmlFor="currency">
+              <label className={FIELD_LABEL} htmlFor="currency">
                 Currency
               </label>
               <select
@@ -161,7 +160,7 @@ export function BusinessIdentitySection() {
               ) : null}
             </div>
             <div className="space-y-3">
-              <label className={labelClassName} htmlFor="calendar-system">
+              <label className={FIELD_LABEL} htmlFor="calendar-system">
                 Calendar
               </label>
               <select
@@ -182,7 +181,7 @@ export function BusinessIdentitySection() {
               </p>
             </div>
             <div className="space-y-3 md:col-span-2">
-              <label className={labelClassName} htmlFor="timezone">
+              <label className={FIELD_LABEL} htmlFor="timezone">
                 Timezone
               </label>
               <select

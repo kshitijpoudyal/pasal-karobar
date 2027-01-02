@@ -1,6 +1,5 @@
-import { format, parseISO } from "date-fns";
-
 import type { CalendarSystem } from "@/constants/calendar-system";
+import { formatAdDateKey } from "@/utils/calendar";
 import { formatBsDayLong, formatBsDayShort } from "@/utils/nepali-calendar";
 
 export function formatDateKeyForDisplay(
@@ -15,9 +14,8 @@ export function formatDateKeyForDisplay(
     return formatBsDayShort(dateKey) ?? dateKey;
   }
 
-  const labelDate = parseISO(`${dateKey}T12:00:00`);
   if (style === "long") {
-    return format(labelDate, "EEEE, MMM d, yyyy");
+    return formatAdDateKey(dateKey, "EEEE, MMM d, yyyy");
   }
-  return format(labelDate, "d MMM yyyy");
+  return formatAdDateKey(dateKey, "d MMM yyyy");
 }

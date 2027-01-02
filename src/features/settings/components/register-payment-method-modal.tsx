@@ -4,12 +4,11 @@ import { useId } from "react";
 import { X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { FIELD_LABEL } from "@/components/ui/field";
 import type { PaymentMethodPresetCode } from "@/constants/payment-method-presets";
 import { useBackdropDismiss, useEscapeKey } from "@/hooks/use-modal-dismiss";
 import { usePresence } from "@/hooks/use-presence";
 import { cn } from "@/lib/utils";
-
-const FIELD_LABEL = "block text-xs font-semibold r text-on-surface-variant";
 
 const FIELD_INPUT =
   "font-body w-full border-none bg-surface-container-low py-3 text-base text-on-surface transition-[background-color,box-shadow] placeholder:text-on-surface-variant/50 focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary focus:outline-none rounded-squircle-sm px-4";
