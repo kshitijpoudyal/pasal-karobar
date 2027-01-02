@@ -9,8 +9,7 @@ import { useBackdropDismiss, useEscapeKey } from "@/hooks/use-modal-dismiss";
 import { usePresence } from "@/hooks/use-presence";
 import { cn } from "@/lib/utils";
 
-const FIELD_LABEL =
-  "block text-xs font-semibold tracking-wider text-on-surface-variant uppercase";
+const FIELD_LABEL = "block text-xs font-semibold r text-on-surface-variant";
 
 const FIELD_INPUT =
   "font-body w-full border-none bg-surface-container-low py-3 text-base text-on-surface transition-[background-color,box-shadow] placeholder:text-on-surface-variant/50 focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary focus:outline-none rounded-squircle-sm px-4";

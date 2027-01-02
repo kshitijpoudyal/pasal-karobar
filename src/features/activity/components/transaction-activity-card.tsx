@@ -162,19 +162,19 @@ export const TransactionActivityCard = memo(function TransactionActivityCard({
               {title}
             </h3>
             {customerLabel ? (
-              <p className="truncate text-[11px] text-on-surface-variant">
+              <p className="truncate text-xs text-on-surface-variant">
                 {customerLabel}
               </p>
             ) : null}
             {loggedByLabel ? (
-              <p className="truncate text-[10px] text-on-surface-variant/80">
+              <p className="truncate text-xs text-on-surface-variant/80">
                 {loggedByLabel}
               </p>
             ) : null}
             <div className="mt-0.5 flex flex-wrap items-center gap-2">
-              <span className="text-[10px] text-on-surface-variant">{time}</span>
+              <span className="text-xs text-on-surface-variant">{time}</span>
               {pendingSync ? (
-                <span className="rounded-full bg-primary-container px-2 py-0.5 text-[9px] font-semibold tracking-wide text-on-primary-container uppercase">
+                <span className="rounded-full bg-primary-container px-2 py-0.5 text-xs font-semibold text-on-primary-container">
                   Pending sync
                 </span>
               ) : null}
@@ -189,7 +189,7 @@ export const TransactionActivityCard = memo(function TransactionActivityCard({
               isIncome ? "text-secondary" : "text-tertiary",
             )}
           >
-            <span className="text-[12px]">रू</span>
+            <span className="text-xs">रू</span>
             <span className="text-body-md">
               {isIncome
                 ? formatNprNumber(mobileAmount)
@@ -232,7 +232,7 @@ export const TransactionActivityCard = memo(function TransactionActivityCard({
               </p>
             ) : null}
             {loggedByLabel ? (
-              <p className="truncate text-[11px] text-on-surface-variant/80">
+              <p className="truncate text-xs text-on-surface-variant/80">
                 {loggedByLabel}
               </p>
             ) : null}
@@ -242,7 +242,7 @@ export const TransactionActivityCard = memo(function TransactionActivityCard({
                 {time}
               </span>
               {pendingSync ? (
-                <span className="rounded-full bg-primary-container px-2 py-0.5 text-[10px] font-semibold tracking-wide text-on-primary-container uppercase">
+                <span className="rounded-full bg-primary-container px-2 py-0.5 text-xs font-semibold text-on-primary-container">
                   Pending sync
                 </span>
               ) : null}
@@ -253,7 +253,7 @@ export const TransactionActivityCard = memo(function TransactionActivityCard({
         </div>
         <div className="flex min-w-0 items-center justify-between gap-3 lg:justify-end lg:gap-6">
           <div className="flex min-w-0 flex-1 items-center justify-between gap-3 lg:min-w-48 lg:flex-none">
-            <p className="shrink-0 text-[10px] font-medium tracking-widest text-on-surface-variant uppercase lg:text-label-sm">
+            <p className="shrink-0 text-xs font-medium st text-on-surface-variant lg:text-label-sm">
               {amountLabel}
             </p>
             <div className="font-headline text-right text-lg font-bold text-on-surface lg:text-xl">
@@ -278,7 +278,7 @@ export const TransactionActivityCard = memo(function TransactionActivityCard({
 export function TimelineDateDivider({ label }: { label: string }) {
   return (
     <div className="flex items-center gap-4 bg-surface py-0 lg:sticky lg:top-0 lg:z-10 lg:gap-3 lg:py-2.5">
-      <span className="text-label-sm font-semibold tracking-[0.12em] whitespace-nowrap text-on-surface-variant uppercase lg:font-bold lg:tracking-[0.25em] lg:text-outline">
+      <span className="text-label-sm font-semibold whitespace-nowrap text-on-surface-variant lg:font-bold lg:text-outline">
         {label}
       </span>
       <div className="h-px flex-1 bg-outline-variant" />

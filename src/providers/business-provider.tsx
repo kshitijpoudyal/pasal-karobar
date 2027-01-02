@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useRef } from "react";
 
 import {
   useBusinessListQuery,
-  useCreateBusinessMutation,
+  useEnsureBusinessMutation,
 } from "@/hooks/queries/use-business-queries";
 import {
   readCachedBusiness,
@@ -31,39 +31,29 @@ const DEMO_BUSINESS_ID = "11111111-1111-1111-1111-111111111111";
 
 export function BusinessProvider({ children }: { children: React.ReactNode }) {
   const { session } = useAuth();
-  const bootstrapped = useRef(false);
+  // One automatic attempt per user; "Try again" reloads the page for another.
+  const setupAttemptedFor = useRef<string | null>(null);
 
   const enabled = isSupabaseConfigured() && Boolean(session);
   const listQuery = useBusinessListQuery({ enabled });
-  const createMutation = useCreateBusinessMutation();
+  const setupMutation = useEnsureBusinessMutation();
 
+  const { mutate: setUpBusiness } = setupMutation;
+
+  const userId = session?.user.id ?? null;
   const mayBootstrap = canCreateBusiness(session?.user ?? null);
+  // An empty list only means "no shop yet" when it actually loaded.
+  const hasNoBusiness = listQuery.isSuccess && listQuery.data.length === 0;
 
   useEffect(() => {
-    if (!enabled || listQuery.isLoading) return;
-    if (!mayBootstrap) return;
+    if (!enabled || !mayBootstrap || !hasNoBusiness) return;
     if (!isBrowserOnline()) return;
-    if (listQuery.data && listQuery.data.length > 0) return;
-    if (bootstrapped.current || createMutation.isPending) return;
+    if (setupAttemptedFor.current === userId) return;
 
-    bootstrapped.current = true;
+    setupAttemptedFor.current = userId;
     const displayName = displayNameFromUser(session?.user ?? null) ?? "Admin";
-    createMutation.mutate(
-      { ...DEFAULT_BOOTSTRAP_BUSINESS, display_name: displayName },
-      {
-        onError: () => {
-          bootstrapped.current = false;
-        },
-      },
-    );
-  }, [
-    enabled,
-    listQuery.isLoading,
-    listQuery.data,
-    createMutation,
-    mayBootstrap,
-    session?.user,
-  ]);
+    setUpBusiness({ ...DEFAULT_BOOTSTRAP_BUSINESS, display_name: displayName });
+  }, [enabled, mayBootstrap, hasNoBusiness, userId, session?.user, setUpBusiness]);
 
   const businessFromList = useMemo(() => {
     const list = listQuery.data ?? [];
@@ -87,9 +77,9 @@ export function BusinessProvider({ children }: { children: React.ReactNode }) {
   const bootstrapPending =
     mayBootstrap &&
     enabled &&
-    !listQuery.isLoading &&
-    (listQuery.data?.length ?? 0) === 0 &&
-    (createMutation.isPending || (!bootstrapped.current && !createMutation.isError));
+    hasNoBusiness &&
+    (setupMutation.isPending ||
+      (setupAttemptedFor.current !== userId && !setupMutation.isError));
 
   const cachedBusinessId = readCachedBusinessId();
   const offlineWithCache =
@@ -104,10 +94,10 @@ export function BusinessProvider({ children }: { children: React.ReactNode }) {
         !session ||
         (offlineWithCache
           ? false
-          : listQuery.isLoading || createMutation.isPending || bootstrapPending),
+          : listQuery.isLoading || setupMutation.isPending || bootstrapPending),
       error: offlineWithCache
         ? null
-        : ((listQuery.error ?? createMutation.error) as Error | null),
+        : ((listQuery.error ?? setupMutation.error) as Error | null),
     }),
     [
       business,
@@ -115,8 +105,8 @@ export function BusinessProvider({ children }: { children: React.ReactNode }) {
       session,
       listQuery.isLoading,
       listQuery.error,
-      createMutation.isPending,
-      createMutation.error,
+      setupMutation.isPending,
+      setupMutation.error,
       bootstrapPending,
       offlineWithCache,
     ],

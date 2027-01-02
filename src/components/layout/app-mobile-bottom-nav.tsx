@@ -30,7 +30,7 @@ function NavTab({
     <Link
       href={href}
       className={cn(
-        "flex min-w-0 flex-col items-center justify-center px-1 py-2 transition-[color,scale] active:scale-90 sm:px-2",
+        "flex min-w-0 flex-col items-center justify-center py-2 transition-[color,scale] active:scale-90 sm:px-2",
         active
           ? "text-on-primary-container"
           : "text-on-surface-variant hover:text-on-surface",
@@ -44,9 +44,7 @@ function NavTab({
       >
         <Icon className="size-5 sm:size-6" strokeWidth={active ? 2.25 : 1.75} />
       </span>
-      <span className="text-label-sm max-w-full truncate text-[10px] sm:text-[11px]">
-        {label}
-      </span>
+      <span className="text-label-sm max-w-full truncate">{label}</span>
     </Link>
   );
 }

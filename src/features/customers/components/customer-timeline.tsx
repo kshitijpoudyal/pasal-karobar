@@ -149,23 +149,21 @@ function CustomerActivityCard({
                   event.stopPropagation();
                   onRecordForPhone();
                 }}
-                className="truncate text-[11px] text-primary underline-offset-2 hover:underline"
+                className="truncate text-xs text-primary underline-offset-2 hover:underline"
               >
                 {phoneLine}
               </button>
             ) : null}
             <div className="mt-0.5 flex flex-wrap items-center gap-2">
-              <span className="text-[10px] text-on-surface-variant">{visitMeta}</span>
+              <span className="text-xs text-on-surface-variant">{visitMeta}</span>
               {row.lastVisitAt ? (
-                <span className="text-[10px] text-on-surface-variant">
-                  · {timeLabel}
-                </span>
+                <span className="text-xs text-on-surface-variant">· {timeLabel}</span>
               ) : null}
             </div>
           </div>
         </div>
         <p className="flex shrink-0 items-baseline gap-0.5 font-bold tracking-tight text-secondary">
-          <span className="text-[12px]">रू</span>
+          <span className="text-xs">रू</span>
           <span className="text-body-md">{formatNprNumber(row.revenue)}</span>
         </p>
       </div>
@@ -218,7 +216,7 @@ function CustomerActivityCard({
         </div>
         <div className="flex min-w-0 items-center justify-between gap-3 lg:justify-end lg:gap-6">
           <div className="flex min-w-0 flex-1 items-center justify-between gap-3 lg:min-w-48 lg:flex-none">
-            <p className="shrink-0 text-[10px] font-medium tracking-widest text-on-surface-variant uppercase lg:text-label-sm">
+            <p className="shrink-0 text-xs font-medium st text-on-surface-variant lg:text-label-sm">
               Total spent
             </p>
             <div className="font-headline text-right text-lg font-bold text-on-surface lg:text-xl">

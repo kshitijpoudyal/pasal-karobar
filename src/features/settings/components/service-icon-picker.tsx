@@ -30,7 +30,7 @@ export function ServiceIconPicker<T extends FieldValues>({
         const selected = field.value as ServiceIconId;
         return (
           <div className="space-y-2">
-            <span className="block text-xs font-semibold tracking-wider text-on-surface-variant uppercase">
+            <span className="block text-xs font-semibold r text-on-surface-variant">
               Icon
             </span>
             <div className="grid grid-cols-4 gap-2 sm:grid-cols-4">
@@ -58,7 +58,7 @@ export function ServiceIconPicker<T extends FieldValues>({
                       )}
                       strokeWidth={1.75}
                     />
-                    <span className="w-full truncate text-center text-[10px] font-medium text-on-surface-variant">
+                    <span className="w-full truncate text-center text-xs font-medium text-on-surface-variant">
                       {label}
                     </span>
                   </button>

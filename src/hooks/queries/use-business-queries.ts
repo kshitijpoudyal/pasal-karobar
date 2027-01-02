@@ -36,12 +36,12 @@ export function useBusinessQuery(
   });
 }
 
-export function useCreateBusinessMutation() {
+export function useEnsureBusinessMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (input: CreateBusinessInput) =>
-      getClientAppServices().business.create(input),
+      getClientAppServices().business.ensureForCurrentUser(input),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.business.all });
     },

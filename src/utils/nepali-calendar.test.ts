@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import {
   adDateKeyToBs,
@@ -13,14 +13,9 @@ import {
   formatBsMonthYear,
   formatBsWeekday,
   formatBsWeekdayShort,
-  loadNepaliModule,
 } from "@/utils/nepali-calendar";
 
 describe("nepali-calendar", () => {
-  beforeAll(async () => {
-    await loadNepaliModule();
-  });
-
   it("converts known AD date to BS", () => {
     expect(adDateKeyToBs("2023-04-14")).toEqual({
       year: 2080,
@@ -69,5 +64,24 @@ describe("nepali-calendar", () => {
     const first = adDateKeyToBs("2023-04-14");
     const second = adDateKeyToBs("2023-04-14");
     expect(first).toBe(second);
+  });
+
+  it("matches published month lengths for 2084 to 2086", () => {
+    expect(bsToAdDateKey(2084, 1, 1)).toBe("2027-04-14");
+    expect(adDateKeyToBs("2027-06-14")).toEqual({ year: 2084, month: 2, day: 31 });
+    expect(adDateKeyToBs("2027-06-15")).toEqual({ year: 2084, month: 3, day: 1 });
+    expect(daysInBsMonth(2085, 2)).toBe(32);
+    expect(daysInBsMonth(2086, 1)).toBe(30);
+  });
+
+  it("round-trips every day from 2080 to 2089", () => {
+    for (let year = 2080; year < 2090; year += 1) {
+      for (let month = 1; month <= 12; month += 1) {
+        for (let day = 1; day <= daysInBsMonth(year, month); day += 1) {
+          const key = bsToAdDateKey(year, month, day);
+          expect(key && adDateKeyToBs(key)).toEqual({ year, month, day });
+        }
+      }
+    }
   });
 });

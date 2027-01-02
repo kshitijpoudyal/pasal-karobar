@@ -33,7 +33,7 @@ export function CustomerVisitsList({
   if (visitCount === 0) {
     return (
       <div>
-        <p className="font-body text-xs font-light tracking-[0.15em] text-on-surface-variant uppercase">
+        <p className="font-body text-xs font-medium text-on-surface-variant">
           Visit history
         </p>
         <div className="mt-3 rounded-xl bg-surface-container-low px-4 py-6 text-center text-sm text-on-surface-variant">
@@ -45,7 +45,7 @@ export function CustomerVisitsList({
 
   return (
     <div>
-      <p className="font-body text-xs font-light tracking-[0.15em] text-on-surface-variant uppercase">
+      <p className="font-body text-xs font-medium text-on-surface-variant">
         Visit history
       </p>
       <div className="mt-3 flex flex-col gap-4">

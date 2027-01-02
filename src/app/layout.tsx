@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans } from "next/font/google";
+import { Mukta } from "next/font/google";
 import Script from "next/script";
 
 import { AppProviders } from "@/providers/app-providers";
 import "@/styles/globals.css";
 
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  variable: "--font-dm-sans",
+const mukta = Mukta({
+  subsets: ["latin", "devanagari"],
+  variable: "--font-mukta",
   weight: ["400", "500", "600", "700"],
 });
 
@@ -38,8 +38,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="light" suppressHydrationWarning>
-      <body className={`${dmSans.variable} font-body font-normal antialiased`}>
+    <html lang="en" className={`${mukta.variable} light`} suppressHydrationWarning>
+      <body className="font-body font-normal antialiased">
         <AppProviders>{children}</AppProviders>
         {/* Counts public page views without cookies. Add new signed-in routes to data-skip. */}
         <Script

@@ -107,7 +107,7 @@ export function DashboardTimeNavigator({
           })}
         </div>
 
-        <div className="flex items-center gap-2 self-start lg:ml-auto lg:shrink-0">
+        <div className="flex max-w-full items-center gap-2 self-start lg:ml-auto lg:shrink-0">
           {onRefreshStats ? (
             <button
               type="button"
@@ -124,7 +124,7 @@ export function DashboardTimeNavigator({
           ) : null}
           <div
             ref={periodTriggerRef}
-            className="inline-flex w-fit items-center rounded-full border border-outline-variant bg-surface-container-lowest p-1.5"
+            className="inline-flex w-fit min-w-0 items-center rounded-full border border-outline-variant bg-surface-container-lowest p-1.5"
           >
             <button
               type="button"
@@ -138,10 +138,10 @@ export function DashboardTimeNavigator({
             <button
               type="button"
               onClick={() => setPickerOpen(true)}
-              className="font-headline max-w-[12rem] shrink-0 rounded-full px-4 py-2 text-sm font-medium text-on-surface transition-colors hover:bg-surface-container-low sm:max-w-none"
+              className="font-headline min-w-0 rounded-full px-1.5 py-2 sm:px-4 text-sm font-medium text-on-surface transition-colors hover:bg-surface-container-low"
               aria-label="Choose period"
             >
-              <span className="block truncate sm:whitespace-nowrap">
+              <span className="block leading-tight sm:whitespace-nowrap">
                 {scrubberLabel}
               </span>
             </button>

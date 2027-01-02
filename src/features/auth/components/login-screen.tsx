@@ -36,7 +36,7 @@ export function LoginScreen() {
       <header className="mx-auto flex w-full max-w-[1440px] items-center justify-center px-5 py-8 md:px-16">
         <div className="flex items-center gap-4">
           <AppLogoMark />
-          <h1 className="font-headline text-[20px] font-medium tracking-widest text-primary uppercase">
+          <h1 className="font-headline text-xl font-medium tracking-widest text-primary uppercase">
             {APP_NAME}
           </h1>
         </div>
@@ -48,7 +48,7 @@ export function LoginScreen() {
           <form className="space-y-8" onSubmit={onSubmit} noValidate>
             <div className="space-y-3">
               <label
-                className="text-label-sm ml-1 block uppercase tracking-widest text-on-surface-variant"
+                className="text-label-sm ml-1 block st text-on-surface-variant"
                 htmlFor="email"
               >
                 Email
@@ -71,7 +71,7 @@ export function LoginScreen() {
             {isSignUp ? (
               <div className="space-y-3">
                 <label
-                  className="text-label-sm ml-1 block uppercase tracking-widest text-on-surface-variant"
+                  className="text-label-sm ml-1 block st text-on-surface-variant"
                   htmlFor="displayName"
                 >
                   Your name
@@ -94,7 +94,7 @@ export function LoginScreen() {
 
             <div className="space-y-3">
               <label
-                className="text-label-sm ml-1 block uppercase tracking-widest text-on-surface-variant"
+                className="text-label-sm ml-1 block st text-on-surface-variant"
                 htmlFor="password"
               >
                 Password
@@ -139,7 +139,7 @@ export function LoginScreen() {
                 type="submit"
                 data-count={isSignUp ? "Pressed create account" : "Pressed sign in"}
                 disabled={isSubmitting}
-                className="font-headline flex w-full items-center justify-center gap-3 rounded-full bg-primary py-5 text-[20px] font-medium text-on-primary shadow-lg transition-[color,background-color,box-shadow,scale] duration-200 hover:bg-primary-container hover:text-on-primary-container hover:shadow-xl active:scale-[0.98] disabled:opacity-70"
+                className="font-headline flex w-full items-center justify-center gap-3 rounded-full bg-primary py-5 text-xl font-medium text-on-primary shadow-lg transition-[color,background-color,box-shadow,scale] duration-200 hover:bg-primary-container hover:text-on-primary-container hover:shadow-xl active:scale-[0.98] disabled:opacity-70"
               >
                 <span>
                   {isSubmitting
@@ -218,7 +218,7 @@ export function LoginLoadingScreen() {
     <div className="login-screen font-body-md flex min-h-screen flex-col items-center justify-center bg-[#faf9fc] text-on-surface-variant">
       <div className="flex flex-col items-center gap-4">
         <AppLogoMark className="opacity-60" />
-        <p className="text-label-sm uppercase tracking-widest">Checking session…</p>
+        <p className="text-label-sm st">Checking session…</p>
       </div>
     </div>
   );

@@ -93,7 +93,7 @@ export function ActivitySearchBar({
           >
             <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-2">
-                <span className="text-label-sm font-semibold tracking-widest text-on-surface-variant uppercase">
+                <span className="text-label-sm font-semibold st text-on-surface-variant">
                   Type
                 </span>
                 <ActivityCategorySegment
@@ -102,7 +102,7 @@ export function ActivitySearchBar({
                 />
               </div>
               <div className="flex flex-col gap-2">
-                <span className="text-label-sm font-semibold tracking-widest text-on-surface-variant uppercase">
+                <span className="text-label-sm font-semibold st text-on-surface-variant">
                   Pay
                 </span>
                 <ActivityPaymentIconStrip

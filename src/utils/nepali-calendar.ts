@@ -1,3 +1,5 @@
+import NepaliDate, { dateConfigMap } from "nepali-date-converter";
+
 import { BS_MONTH_LABELS } from "@/constants/calendar-system";
 import { parseDateKey, startOfZonedDay } from "@/utils/business-datetime";
 
@@ -16,46 +18,7 @@ const BS_MONTH_KEYS = [
   "Chaitra",
 ] as const;
 
-type NepaliDateInstance = {
-  getBS(): { year: number; month: number; date: number };
-  getAD(): { year: number; month: number; date: number };
-  getDay(): number;
-  getYear(): number;
-  format(formatString: string, language?: "en" | "np"): string;
-  toJsDate(): Date;
-};
-
-type NepaliDateClass = {
-  fromAD(date: Date): NepaliDateInstance;
-  new (year: number, monthIndex: number, date: number): NepaliDateInstance;
-};
-
-type DateConfigMap = Record<
-  string,
-  Record<
-    | "Baisakh"
-    | "Jestha"
-    | "Asar"
-    | "Shrawan"
-    | "Bhadra"
-    | "Aswin"
-    | "Kartik"
-    | "Mangsir"
-    | "Poush"
-    | "Magh"
-    | "Falgun"
-    | "Chaitra",
-    number
-  >
->;
-
-type NepaliModule = {
-  NepaliDate: NepaliDateClass;
-  dateConfigMap: DateConfigMap;
-};
-
-let nepaliModule: NepaliModule | null = null;
-let loadPromise: Promise<NepaliModule> | null = null;
+type NepaliDateInstance = InstanceType<typeof NepaliDate>;
 
 const adToBsCache = new Map<string, BsDateParts | null>();
 const bsToAdCache = new Map<string, string | null>();
@@ -70,33 +33,6 @@ export type BsDateKeyBounds = {
   fromKey: string;
   toKey: string;
 };
-
-function loadNepaliModule(): Promise<NepaliModule> {
-  if (nepaliModule) return Promise.resolve(nepaliModule);
-  if (!loadPromise) {
-    loadPromise = import("nepali-date-converter").then((mod) => {
-      nepaliModule = {
-        NepaliDate: mod.default,
-        dateConfigMap: mod.dateConfigMap,
-      };
-      return nepaliModule;
-    });
-  }
-  return loadPromise;
-}
-
-/** Preload BS conversion library (call when calendar_system is BS). */
-export function preloadNepaliCalendar(): Promise<void> {
-  return loadNepaliModule().then(() => undefined);
-}
-
-export function isNepaliCalendarReady(): boolean {
-  return getNepaliModuleSync() !== null;
-}
-
-function getNepaliModuleSync(): NepaliModule | null {
-  return nepaliModule;
-}
 
 function adPartsFromDateKey(dateKey: string): {
   year: number;
@@ -123,11 +59,9 @@ function bsCacheKey(year: number, monthOneIndexed: number, day: number): string 
 }
 
 function safeNepaliDateFromAd(dateKey: string): NepaliDateInstance | null {
-  const mod = getNepaliModuleSync();
-  if (!mod) return null;
   try {
     const { year, month, day } = adPartsFromDateKey(dateKey);
-    return mod.NepaliDate.fromAD(new Date(Date.UTC(year, month - 1, day, 12)));
+    return NepaliDate.fromAD(new Date(Date.UTC(year, month - 1, day, 12)));
   } catch {
     if (process.env.NODE_ENV === "development") {
       console.warn("[nepali-calendar] unsupported AD dateKey", dateKey);
@@ -141,10 +75,8 @@ function safeNepaliDateFromBs(
   monthOneIndexed: number,
   day: number,
 ): NepaliDateInstance | null {
-  const mod = getNepaliModuleSync();
-  if (!mod) return null;
   try {
-    return new mod.NepaliDate(year, toBsMonthIndex(monthOneIndexed), day);
+    return new NepaliDate(year, toBsMonthIndex(monthOneIndexed), day);
   } catch {
     if (process.env.NODE_ENV === "development") {
       console.warn("[nepali-calendar] unsupported BS date", {
@@ -205,8 +137,7 @@ export function bsToAdDateKey(
 }
 
 export function daysInBsMonth(bsYear: number, monthOneIndexed: number): number {
-  const mod = getNepaliModuleSync();
-  const yearConfig = mod?.dateConfigMap[String(bsYear)];
+  const yearConfig = dateConfigMap[String(bsYear)];
   if (!yearConfig) {
     const nd = safeNepaliDateFromBs(bsYear, monthOneIndexed, 1);
     if (!nd) return 30;
@@ -356,4 +287,4 @@ export function bsMonthOptions(): { value: number; label: string }[] {
   }));
 }
 
-export { BS_MONTH_LABELS, loadNepaliModule };
+export { BS_MONTH_LABELS };

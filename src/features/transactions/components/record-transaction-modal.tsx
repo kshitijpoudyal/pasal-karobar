@@ -46,8 +46,7 @@ type RecordTransactionModalProps = {
 
 type Tab = "income" | "expense";
 
-const FIELD_LABEL =
-  "font-body block text-xs font-light tracking-[0.15em] text-on-surface-variant uppercase";
+const FIELD_LABEL = "font-body block text-xs font-medium text-on-surface-variant";
 
 const rsFormatter = new Intl.NumberFormat("en-NP", { maximumFractionDigits: 0 });
 
@@ -296,7 +295,7 @@ export function RecordTransactionModal({
         categoryId = resolveCategoryIdByName(expenseDesc) ?? null;
       }
       if (!categoryId) {
-        setFormError("Select or match an expense category.");
+        setFormError("Select an expense category.");
         return;
       }
       const expensePayload = {
@@ -325,9 +324,7 @@ export function RecordTransactionModal({
       a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
   );
 
-  const quickCategories = (categoriesQuery.data ?? [])
-    .filter((c) => c.is_active)
-    .slice(0, 3);
+  const expenseCategories = (categoriesQuery.data ?? []).filter((c) => c.is_active);
 
   return (
     <div
@@ -449,7 +446,7 @@ export function RecordTransactionModal({
                             <span className="font-headline block truncate text-sm font-medium text-on-surface sm:text-base">
                               {service.name}
                             </span>
-                            <span className="font-body mt-0.5 block text-xs font-light text-on-surface-variant sm:text-sm">
+                            <span className="font-body mt-0.5 block text-xs font-normal text-on-surface-variant sm:text-sm">
                               {formatRs(defaultPrice)}
                             </span>
                           </div>
@@ -501,10 +498,10 @@ export function RecordTransactionModal({
           ) : (
             <div className="space-y-10">
               <div>
-                <p className={`${FIELD_LABEL} mb-4`}>Quick Category</p>
-                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5">
-                  {quickCategories.length > 0 ? (
-                    quickCategories.map((cat, i) => {
+                <p className={`${FIELD_LABEL} mb-4`}>Category</p>
+                <div className="grid grid-cols-3 gap-3 sm:gap-5">
+                  {expenseCategories.length > 0 ? (
+                    expenseCategories.map((cat, i) => {
                       const Icon =
                         QUICK_CATEGORY_ICONS[i % QUICK_CATEGORY_ICONS.length] ?? Home;
                       const isActive = expenseCategoryId === cat.id;
@@ -514,15 +511,15 @@ export function RecordTransactionModal({
                           type="button"
                           onClick={() => fillExpense(cat.name, cat.id)}
                           className={cn(
-                            "service-card group squircle flex flex-col items-center justify-center bg-surface-container-lowest p-5 shadow-sm hover:-translate-y-0.5 hover:shadow-md active:scale-95 sm:p-6",
+                            "service-card group squircle flex min-w-0 flex-col items-center justify-center bg-surface-container-lowest px-2 py-4 shadow-sm hover:-translate-y-0.5 hover:shadow-md active:scale-95 sm:p-6",
                             isActive && "active",
                           )}
                         >
                           <Icon
-                            className="mb-3 size-9 text-outline transition-colors group-hover:text-primary sm:size-10"
+                            className="mb-2 size-7 text-outline transition-colors group-hover:text-primary sm:mb-3 sm:size-10"
                             strokeWidth={1.75}
                           />
-                          <span className="font-headline text-center text-base font-medium text-on-surface">
+                          <span className="font-headline w-full text-center text-sm leading-tight font-medium break-words text-on-surface sm:text-base">
                             {cat.name}
                           </span>
                         </button>
@@ -567,8 +564,11 @@ export function RecordTransactionModal({
                   type="text"
                   value={expenseDesc}
                   onChange={(e) => {
-                    setExpenseDesc(e.target.value);
-                    setExpenseCategoryId(null);
+                    const text = e.target.value;
+                    setExpenseDesc(text);
+                    // A note keeps the tapped category; typing a category name switches to it.
+                    const typedCategoryId = resolveCategoryIdByName(text.trim());
+                    if (typedCategoryId) setExpenseCategoryId(typedCategoryId);
                   }}
                   placeholder="Enter reason for expense..."
                   className="font-body w-full border-none bg-transparent p-0 text-lg font-medium text-on-surface outline-none placeholder:text-outline-variant focus:ring-0"
@@ -632,10 +632,7 @@ function AmountCard({
         compact ? "min-w-0 p-3 sm:p-5" : "p-5",
       )}
     >
-      <label
-        className={cn(FIELD_LABEL, compact && "text-[10px] tracking-[0.1em]")}
-        htmlFor={id}
-      >
+      <label className={cn(FIELD_LABEL, compact && "text-xs")} htmlFor={id}>
         {label}
       </label>
       <div className="relative flex min-w-0 items-center">
@@ -653,7 +650,7 @@ function AmountCard({
         />
         <span
           className={cn(
-            "font-body ml-1 shrink-0 font-light text-on-surface-variant sm:ml-2",
+            "font-body ml-1 shrink-0 font-normal text-on-surface-variant sm:ml-2",
             compact ? "text-sm sm:text-lg" : "text-lg",
           )}
         >

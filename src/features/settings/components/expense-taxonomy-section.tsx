@@ -22,7 +22,7 @@ function ExpenseCategoryTile({ title, subtitle, icon }: ExpenseCategoryTileProps
       </div>
       <div>
         <p className="font-semibold text-on-surface">{title}</p>
-        <p className="text-[10px] font-bold tracking-widest text-on-surface-variant uppercase opacity-60">
+        <p className="text-xs font-bold st text-on-surface-variant opacity-60">
           {subtitle}
         </p>
       </div>
@@ -65,7 +65,7 @@ export function ExpenseTaxonomySection() {
             onSubmit={submitNewCategory}
           >
             <div className="min-w-0 flex-1 basis-[min(100%,12rem)] space-y-2">
-              <label className="text-xs font-semibold uppercase tracking-widest text-on-surface-variant">
+              <label className="text-xs font-semibold st text-on-surface-variant">
                 Category name
               </label>
               <input
