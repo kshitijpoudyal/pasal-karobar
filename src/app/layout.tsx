@@ -38,8 +38,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="light" suppressHydrationWarning>
-      <body className={`${dmSans.variable} font-body font-normal antialiased`}>
+    <html lang="en" className={`${dmSans.variable} light`} suppressHydrationWarning>
+      <body className="font-body font-normal antialiased">
         <AppProviders>{children}</AppProviders>
         {/* Counts public page views without cookies. Add new signed-in routes to data-skip. */}
         <Script

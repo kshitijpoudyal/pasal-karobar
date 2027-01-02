@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import {
   dateKeyInTimeZone,
@@ -9,17 +9,12 @@ import {
   zonedPeriodBounds,
 } from "@/utils/business-datetime";
 import type { Transaction } from "@/types/database";
-import { loadNepaliModule } from "@/utils/nepali-calendar";
 
 const SAMPLE_ISO = "2026-08-07T11:44:07.205Z";
 const KATHMANDU = "Asia/Kathmandu";
 const CHICAGO = "America/Chicago";
 
 describe("business-datetime", () => {
-  beforeAll(async () => {
-    await loadNepaliModule();
-  });
-
   it("maps UTC instant to business date key and hour in Kathmandu", () => {
     expect(dateKeyInTimeZone(SAMPLE_ISO, KATHMANDU)).toBe("2026-08-07");
     expect(hourInTimeZone(SAMPLE_ISO, KATHMANDU)).toBe(17);

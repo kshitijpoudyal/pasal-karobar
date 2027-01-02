@@ -34,7 +34,6 @@ import {
   formatBsMonthYear,
   formatBsWeekday,
   formatBsWeekdayShort,
-  preloadNepaliCalendar,
 } from "@/utils/nepali-calendar";
 import {
   eachDayOfInterval,
@@ -764,10 +763,6 @@ export class DashboardService {
     const business = await this.businessService.getById(businessId);
     const timeZone = resolveBusinessTimeZone(business?.timezone);
     const calendarSystem = resolveCalendarSystem(business?.calendar_system);
-
-    if (calendarSystem === "BS") {
-      await preloadNepaliCalendar();
-    }
 
     const now = new Date();
     const defaultDay = zonedPeriodBounds("day", now, timeZone, now, calendarSystem);
