@@ -249,7 +249,7 @@ export function StaffSection() {
                       </p>
                       <span
                         className={cn(
-                          "rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase",
+                          "rounded-full px-2 py-0.5 text-xs font-semibold",
                           member.role === "OWNER"
                             ? "bg-primary-container text-on-primary-container"
                             : "bg-surface-container-high text-on-surface-variant",
@@ -263,12 +263,6 @@ export function StaffSection() {
                         {member.email}
                       </p>
                     ) : null}
-                    <StaffMemberStatsPanel
-                      stats={statsByUserId[member.userId]}
-                      isLoading={statsQuery.isLoading}
-                      timeZone={timeZone}
-                      calendarSystem={calendarSystem}
-                    />
                   </div>
                   {canRemove ? (
                     <StaffMoreMenu
@@ -277,6 +271,12 @@ export function StaffSection() {
                     />
                   ) : null}
                 </div>
+                <StaffMemberStatsPanel
+                  stats={statsByUserId[member.userId]}
+                  isLoading={statsQuery.isLoading}
+                  timeZone={timeZone}
+                  calendarSystem={calendarSystem}
+                />
               </li>
             );
           })}

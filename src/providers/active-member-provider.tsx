@@ -18,6 +18,9 @@ type ActiveMemberContextValue = {
   /** Owner-only: delete transactions, photos, catalog rows, etc. */
   canDelete: boolean;
   isLoading: boolean;
+  /** Set when the member lookup failed, so `role` is unknown rather than missing. */
+  error: Error | null;
+  retry: () => void;
 };
 
 const ActiveMemberContext = createContext<ActiveMemberContextValue | null>(null);
@@ -28,6 +31,7 @@ export function ActiveMemberProvider({ children }: { children: React.ReactNode }
   const userId = session?.user.id ?? "";
 
   const memberQuery = useActiveMemberQuery(businessId, userId);
+  const { refetch } = memberQuery;
 
   const value = useMemo<ActiveMemberContextValue>(() => {
     const profileName = memberQuery.data?.profile?.display_name?.trim();
@@ -43,8 +47,18 @@ export function ActiveMemberProvider({ children }: { children: React.ReactNode }
       canEditSettings: role === "OWNER",
       canDelete: role === "OWNER",
       isLoading: Boolean(userId && businessId) && memberQuery.isLoading,
+      error: memberQuery.error,
+      retry: () => void refetch(),
     };
-  }, [businessId, memberQuery.data, memberQuery.isLoading, session?.user, userId]);
+  }, [
+    businessId,
+    memberQuery.data,
+    memberQuery.error,
+    memberQuery.isLoading,
+    refetch,
+    session?.user,
+    userId,
+  ]);
 
   return (
     <ActiveMemberContext.Provider value={value}>{children}</ActiveMemberContext.Provider>
