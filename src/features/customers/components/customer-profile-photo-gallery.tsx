@@ -27,7 +27,7 @@ export function CustomerProfilePhotoGallery({
 
   return (
     <div>
-      <p className="font-body text-xs font-light tracking-[0.15em] text-on-surface-variant uppercase">
+      <p className="font-body text-xs font-medium text-on-surface-variant">
         Reference photos
       </p>
       <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">

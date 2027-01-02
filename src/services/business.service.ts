@@ -52,6 +52,15 @@ export class BusinessService {
     return (await this.getById(record.id))!;
   }
 
+  /**
+   * First-time shop setup. Re-reads the list from the server so a stale or failed
+   * list can never lead to a second shop; if the read fails, nothing is created.
+   */
+  async ensureForCurrentUser(input: CreateBusinessInput): Promise<Business> {
+    const [existing] = await this.listForCurrentUser();
+    return existing ?? this.create(input);
+  }
+
   async update(id: string, input: UpdateBusinessInput): Promise<Business> {
     await this.ownerGuard.requireOwner(id);
     const payload = updateBusinessSchema.parse(input);

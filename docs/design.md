@@ -21,10 +21,11 @@ A professional, modern, and accessible design system for a business management p
 
 ## Typography
 
-- **Typeface**: [DM Sans](https://fonts.google.com/specimen/DM+Sans) across the app — neutral, medium height, readable at small sizes (including the sidebar tagline).
+- **Typeface**: [Mukta](https://fonts.google.com/specimen/Mukta) across the app. It covers Latin and Devanagari, so English and Nepali text match.
+- **Sizes**: 14px minimum (`text-xs`, `text-label-sm`), 16px for secondary text (`text-sm`), 18px for body text (`text-base`). Do not use pixel sizes below 14px.
 - **Headings & data**: **600–700** weight.
-- **Body & labels**: **400–500**; avoid wide letter-spacing on taglines and metadata.
-- **Subheadings**: All-caps, tracked-out secondary labels for section headers (e.g., "BUSINESS OVERVIEW").
+- **Body & labels**: **400–500**, never light.
+- **Labels**: sentence case without letter-spacing. Small capitals are hard to read.
 - **Currency/Data**: Semi-bold, large figures for primary metrics (e.g., "Rs. 1,072").
 
 ## Components

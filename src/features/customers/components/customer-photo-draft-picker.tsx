@@ -12,8 +12,7 @@ import {
 } from "@/services/customer-photo.service";
 import { fileToArrayBuffer, resizeImageFileForUpload } from "@/utils/image-resize";
 
-const FIELD_LABEL =
-  "font-body block text-xs font-light tracking-[0.15em] text-on-surface-variant uppercase";
+const FIELD_LABEL = "font-body block text-xs font-medium text-on-surface-variant";
 
 export type PendingCustomerPhoto = {
   localId: string;

@@ -83,9 +83,7 @@ export function ActivityPaymentIconStrip({
             )}
           >
             {value === "All" ? (
-              <span className="text-[10px] font-bold tracking-wide text-on-surface-variant uppercase">
-                All
-              </span>
+              <span className="text-xs font-bold text-on-surface-variant">All</span>
             ) : (
               <PaymentMethodIcon method={value as PaymentMethod} />
             )}

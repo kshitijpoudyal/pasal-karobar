@@ -44,7 +44,7 @@ export function MonthDayHeatmapCard({ heatmap }: MonthDayHeatmapCardProps) {
 
   if (!heatmap) {
     return (
-      <div className="squircle col-span-full min-w-0 bg-surface-container-low p-6 xl:col-span-4 xl:p-10">
+      <div className="squircle min-w-0 bg-surface-container-low p-6 xl:p-10">
         <h3 className="font-headline-md text-headline-md mb-4 text-on-surface">
           Monthly Activity
         </h3>
@@ -54,7 +54,7 @@ export function MonthDayHeatmapCard({ heatmap }: MonthDayHeatmapCardProps) {
   }
 
   return (
-    <div className="squircle col-span-full min-w-0 overflow-hidden bg-surface-container-low p-6 xl:col-span-4 xl:p-10">
+    <div className="squircle min-w-0 overflow-hidden bg-surface-container-low p-6 xl:p-10">
       <div className="mb-6 flex flex-col gap-4">
         <div>
           <h3 className="font-headline-md text-headline-md text-on-surface">
@@ -84,7 +84,7 @@ export function MonthDayHeatmapCard({ heatmap }: MonthDayHeatmapCardProps) {
             {WEEKDAY_LABELS.map((label) => (
               <span
                 key={label}
-                className="text-label-sm text-center text-[10px] font-bold text-on-surface-variant uppercase"
+                className="text-label-sm text-center  font-bold text-on-surface-variant"
               >
                 {label}
               </span>
@@ -122,7 +122,7 @@ function MetricToggle({
       type="button"
       onClick={onClick}
       className={cn(
-        "squircle flex-1 px-2 py-2 text-[11px] font-semibold transition-colors sm:text-xs",
+        "squircle flex-1 px-2 py-2 text-xs font-semibold transition-colors sm:text-xs",
         active
           ? "bg-white text-primary shadow-sm"
           : "text-on-surface-variant hover:bg-surface-container-high",
@@ -170,7 +170,7 @@ function HeatmapCell({
     <div className="group/cell relative aspect-square min-h-7">
       <div
         className={cn(
-          "squircle flex size-full items-center justify-center text-[10px] font-bold transition-colors",
+          "squircle flex size-full items-center justify-center text-xs font-bold transition-colors",
           isPeak &&
             hasValue &&
             "ring-2 ring-primary ring-offset-1 ring-offset-surface-container-low",
@@ -193,9 +193,7 @@ function HeatmapCell({
           role="tooltip"
           className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-lg bg-on-surface px-3 py-2 text-left shadow-lg group-hover/cell:block"
         >
-          <p className="text-[10px] font-bold tracking-wide text-surface-bright uppercase">
-            {labelDate}
-          </p>
+          <p className="text-xs font-bold text-surface-bright">{labelDate}</p>
           <p className="text-xs text-surface-container-lowest/90">{customerLabel}</p>
           <p className="text-xs font-semibold text-surface-bright">
             {formatCompactNpr(day.revenue)} income

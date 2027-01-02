@@ -1,8 +1,7 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { buildPerformanceTrajectory } from "@/services/dashboard.service";
 import type { Transaction } from "@/types/database";
-import { loadNepaliModule } from "@/utils/nepali-calendar";
 
 const TIME_ZONE = "Asia/Kathmandu";
 
@@ -27,10 +26,6 @@ function incomeTx(id: string, iso: string, total = 100): Transaction {
 }
 
 describe("buildPerformanceTrajectory", () => {
-  beforeAll(async () => {
-    await loadNepaliModule();
-  });
-
   it("labels week view with BS weekday shorts when calendar is BS", () => {
     const fromIso = "2023-04-14T00:00:00.000+05:45";
     const toIso = "2023-04-20T23:59:59.999+05:45";

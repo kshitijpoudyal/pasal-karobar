@@ -18,7 +18,7 @@ function brandBadge(text: string, className: string, label: string): ReactNode {
       aria-label={label}
       title={label}
       className={cn(
-        "inline-flex size-5 shrink-0 items-center justify-center rounded-md text-[8px] leading-none font-bold text-white",
+        "inline-flex size-6 shrink-0 items-center justify-center rounded-md text-xs leading-none font-bold text-white",
         className,
       )}
     >
@@ -70,10 +70,7 @@ export function PaymentMethodIcon({
     default:
       return (
         <span
-          className={cn(
-            "text-[10px] font-semibold text-on-surface-variant uppercase",
-            className,
-          )}
+          className={cn("text-xs font-semibold text-on-surface-variant", className)}
           title={label}
         >
           {label}

@@ -8,8 +8,7 @@ import { cn } from "@/lib/utils";
 import type { BusinessPaymentMethodRecord } from "@/types/database";
 import type { PaymentMethod } from "@/types/database";
 
-const FIELD_LABEL =
-  "font-body block text-xs font-light tracking-[0.15em] text-on-surface-variant uppercase";
+const FIELD_LABEL = "font-body block text-xs font-medium text-on-surface-variant";
 
 export type PaymentMethodPickerOption = {
   id: string;
@@ -47,7 +46,7 @@ function renderPickerIcon(
   size: "sm" | "md" = "md",
 ): ReactNode {
   const iconSize = size === "sm" ? "size-5" : "size-7";
-  const badgeSize = size === "sm" ? "size-5 text-[7px]" : "size-7 text-[10px]";
+  const badgeSize = size === "sm" ? "size-6 text-xs" : "size-7 text-sm";
   if (methodCode === "OTHER") {
     return (
       <span
@@ -169,7 +168,7 @@ export function PaymentMethodPicker({
             className="payment-method-tile squircle flex min-w-[90px] flex-1 cursor-pointer flex-col items-center gap-2 bg-surface-container-low py-4 shadow-sm hover:shadow-md active:scale-95"
           >
             {renderPickerIcon(option.methodCode)}
-            <span className="font-body text-[12px] font-medium text-on-surface">
+            <span className="font-body text-xs font-medium text-on-surface">
               {option.label}
             </span>
           </button>

@@ -143,7 +143,7 @@ export function CustomerDetailPageView({
               <div className="space-y-6">
                 {page.customer.profile_note?.trim() ? (
                   <div className="squircle bg-surface-container-lowest p-5 shadow-sm">
-                    <p className="font-body text-xs font-light tracking-[0.15em] text-on-surface-variant uppercase">
+                    <p className="font-body text-xs font-medium text-on-surface-variant">
                       Note
                     </p>
                     <p className="mt-3 whitespace-pre-wrap text-sm text-on-surface">

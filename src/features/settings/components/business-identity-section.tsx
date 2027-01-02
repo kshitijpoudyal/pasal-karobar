@@ -17,8 +17,7 @@ import { cn } from "@/lib/utils";
 const fieldClassName =
   "squircle h-14 w-full border-none bg-surface-container-high px-6 font-medium text-on-surface transition-[background-color,box-shadow] outline-none focus:ring-2 focus:ring-primary disabled:cursor-default disabled:opacity-80 disabled:focus:ring-0";
 
-const labelClassName =
-  "px-1 text-xs font-semibold tracking-widest text-on-surface-variant uppercase";
+const labelClassName = "px-1 text-xs font-semibold st text-on-surface-variant";
 
 const BUSINESS_TYPES = [
   { value: "BARBER", label: "Barber / men's grooming" },

@@ -36,7 +36,7 @@ import {
   startOfDay,
   stepBsMonthView,
   subMonths,
-  todayBsViewParts,
+  resolveBsViewParts,
   type PeriodPickerMode,
   yearPageStartFor,
   yearsOnPage,
@@ -54,8 +54,6 @@ import {
   bsDateToAnchorDate,
   bsMonthLabel,
   calendarCellsForBsMonth,
-  isNepaliCalendarReady,
-  preloadNepaliCalendar,
 } from "@/utils/nepali-calendar";
 
 export type PeriodPickerDialogProps = {
@@ -196,7 +194,7 @@ function DayWeekPickerBody({
         >
           <ChevronLeft className="size-4" strokeWidth={1.75} />
         </button>
-        <h2 className="font-headline text-sm font-medium tracking-tight text-primary uppercase">
+        <h2 className="font-headline text-sm font-medium text-primary">
           {format(viewMonth, "MMMM yyyy")}
         </h2>
         <button
@@ -214,7 +212,7 @@ function DayWeekPickerBody({
           {WEEKDAY_HEADERS.map((label, index) => (
             <div
               key={`${label}-${index}`}
-              className="text-center text-[10px] font-semibold tracking-wider text-outline uppercase"
+              className="text-center text-xs font-semibold r text-outline"
             >
               {label}
             </div>
@@ -434,14 +432,6 @@ function YearPickerBody({
   );
 }
 
-function BsCalendarLoading() {
-  return (
-    <p className="py-8 text-center text-sm text-on-surface-variant">
-      Loading calendar…
-    </p>
-  );
-}
-
 function BsDayWeekPickerBody({
   mode,
   anchorDate,
@@ -486,7 +476,7 @@ function BsDayWeekPickerBody({
         >
           <ChevronLeft className="size-4" strokeWidth={1.75} />
         </button>
-        <h2 className="font-headline text-sm font-medium tracking-tight text-primary uppercase">
+        <h2 className="font-headline text-sm font-medium text-primary">
           {bsMonthLabel(viewBsMonth)} {viewBsYear}
         </h2>
         <button
@@ -508,7 +498,7 @@ function BsDayWeekPickerBody({
           {WEEKDAY_HEADERS.map((label, index) => (
             <div
               key={`${label}-${index}`}
-              className="text-center text-[10px] font-semibold tracking-wider text-outline uppercase"
+              className="text-center text-xs font-semibold r text-outline"
             >
               {label}
             </div>
@@ -674,53 +664,20 @@ export function PeriodPickerDialog({
   timeZone = DEFAULT_BUSINESS_TIMEZONE,
 }: PeriodPickerDialogProps) {
   const useBs = calendarSystem === "BS";
-  const [bsCalendarReady, setBsCalendarReady] = useState(
-    () => !useBs || isNepaliCalendarReady(),
-  );
   const [viewMonth, setViewMonth] = useState(() => startOfMonth(anchorDate));
   const [viewYear, setViewYear] = useState(() => getYear(anchorDate));
-  const [viewBsYear, setViewBsYear] = useState(2083);
-  const [viewBsMonth, setViewBsMonth] = useState(1);
+  const [viewBsYear, setViewBsYear] = useState(
+    () => resolveBsViewParts(anchorDate, timeZone).year,
+  );
+  const [viewBsMonth, setViewBsMonth] = useState(
+    () => resolveBsViewParts(anchorDate, timeZone).month,
+  );
   const [yearPageStart, setYearPageStart] = useState(() =>
     yearPageStartFor(getYear(anchorDate)),
   );
   const [bsYearPageStart, setBsYearPageStart] = useState(() =>
-    bsYearPageStartFor(2083),
+    bsYearPageStartFor(resolveBsViewParts(anchorDate, timeZone).year),
   );
-
-  useEffect(() => {
-    if (!useBs) {
-      setBsCalendarReady(true);
-      return;
-    }
-
-    let cancelled = false;
-
-    function applyTodayBsView() {
-      const todayView = todayBsViewParts(timeZone);
-      if (!todayView) return;
-      setViewBsYear(todayView.year);
-      setViewBsMonth(todayView.month);
-      setBsYearPageStart(bsYearPageStartFor(todayView.year));
-    }
-
-    if (isNepaliCalendarReady()) {
-      applyTodayBsView();
-      setBsCalendarReady(true);
-      return;
-    }
-
-    setBsCalendarReady(false);
-    void preloadNepaliCalendar().then(() => {
-      if (cancelled) return;
-      applyTodayBsView();
-      setBsCalendarReady(true);
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [useBs, timeZone]);
 
   useEffect(() => {
     if (!open) return;
@@ -729,15 +686,13 @@ export function PeriodPickerDialog({
     setViewYear(getYear(anchorDate));
     setYearPageStart(yearPageStartFor(getYear(anchorDate)));
 
-    if (!useBs || !bsCalendarReady) return;
+    if (!useBs) return;
 
-    const todayView = todayBsViewParts(timeZone);
-    if (todayView) {
-      setViewBsYear(todayView.year);
-      setViewBsMonth(todayView.month);
-      setBsYearPageStart(bsYearPageStartFor(todayView.year));
-    }
-  }, [open, anchorDate, timeZone, useBs, bsCalendarReady]);
+    const bsView = resolveBsViewParts(anchorDate, timeZone);
+    setViewBsYear(bsView.year);
+    setViewBsMonth(bsView.month);
+    setBsYearPageStart(bsYearPageStartFor(bsView.year));
+  }, [open, anchorDate, timeZone, useBs]);
 
   useEscapeKey(open, onClose);
 
@@ -748,7 +703,7 @@ export function PeriodPickerDialog({
     onClose();
   }
 
-  const bsDayWeekPicker = bsCalendarReady ? (
+  const bsDayWeekPicker = (
     <BsDayWeekPickerBody
       mode={mode === "week" ? "week" : mode === "month" ? "month" : "day"}
       anchorDate={anchorDate}
@@ -762,8 +717,6 @@ export function PeriodPickerDialog({
       timeZone={timeZone}
       onSelect={commitSelection}
     />
-  ) : (
-    <BsCalendarLoading />
   );
 
   const body =
@@ -793,18 +746,14 @@ export function PeriodPickerDialog({
         />
       )
     ) : useBs ? (
-      bsCalendarReady ? (
-        <BsYearPickerBody
-          anchorDate={anchorDate}
-          pageStart={bsYearPageStart}
-          setPageStart={setBsYearPageStart}
-          minSelectableDate={minSelectableDate}
-          timeZone={timeZone}
-          onSelect={commitSelection}
-        />
-      ) : (
-        <BsCalendarLoading />
-      )
+      <BsYearPickerBody
+        anchorDate={anchorDate}
+        pageStart={bsYearPageStart}
+        setPageStart={setBsYearPageStart}
+        minSelectableDate={minSelectableDate}
+        timeZone={timeZone}
+        onSelect={commitSelection}
+      />
     ) : (
       <YearPickerBody
         anchorDate={anchorDate}
