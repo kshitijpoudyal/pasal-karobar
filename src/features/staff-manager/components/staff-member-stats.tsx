@@ -26,13 +26,11 @@ function StatCell({
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-col gap-0.5 rounded-xl bg-surface-container-low px-3 py-2.5",
+        "flex min-w-0 flex-col gap-0.5 rounded-xl bg-surface-container-low px-2 py-2.5 sm:px-3",
         className,
       )}
     >
-      <span className="text-[10px] font-semibold tracking-wide text-on-surface-variant uppercase">
-        {label}
-      </span>
+      <span className="text-xs font-semibold text-on-surface-variant">{label}</span>
       <span className="truncate font-headline text-base font-semibold text-on-surface">
         {value}
       </span>
@@ -106,10 +104,7 @@ export function StaffMemberStatsPanel({
       <div className="grid grid-cols-3 gap-2">
         <StatCell label="Money In" value={formatNpr(resolved.moneyIn)} />
         <StatCell label="Expense" value={formatNpr(resolved.expense)} />
-        <StatCell
-          label="Customers"
-          value={String(resolved.customersHandled)}
-        />
+        <StatCell label="Customers" value={String(resolved.customersHandled)} />
       </div>
       <p className="text-xs text-on-surface-variant">
         <span className="hidden sm:inline">{secondaryParts.join(" · ")}</span>
