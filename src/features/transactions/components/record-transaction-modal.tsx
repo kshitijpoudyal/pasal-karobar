@@ -46,8 +46,7 @@ type RecordTransactionModalProps = {
 
 type Tab = "income" | "expense";
 
-const FIELD_LABEL =
-  "font-body block text-xs font-light tracking-[0.15em] text-on-surface-variant uppercase";
+const FIELD_LABEL = "font-body block text-xs font-medium text-on-surface-variant";
 
 const rsFormatter = new Intl.NumberFormat("en-NP", { maximumFractionDigits: 0 });
 
@@ -447,7 +446,7 @@ export function RecordTransactionModal({
                             <span className="font-headline block truncate text-sm font-medium text-on-surface sm:text-base">
                               {service.name}
                             </span>
-                            <span className="font-body mt-0.5 block text-xs font-light text-on-surface-variant sm:text-sm">
+                            <span className="font-body mt-0.5 block text-xs font-normal text-on-surface-variant sm:text-sm">
                               {formatRs(defaultPrice)}
                             </span>
                           </div>
@@ -633,10 +632,7 @@ function AmountCard({
         compact ? "min-w-0 p-3 sm:p-5" : "p-5",
       )}
     >
-      <label
-        className={cn(FIELD_LABEL, compact && "text-[10px] tracking-[0.1em]")}
-        htmlFor={id}
-      >
+      <label className={cn(FIELD_LABEL, compact && "text-xs")} htmlFor={id}>
         {label}
       </label>
       <div className="relative flex min-w-0 items-center">
@@ -654,7 +650,7 @@ function AmountCard({
         />
         <span
           className={cn(
-            "font-body ml-1 shrink-0 font-light text-on-surface-variant sm:ml-2",
+            "font-body ml-1 shrink-0 font-normal text-on-surface-variant sm:ml-2",
             compact ? "text-sm sm:text-lg" : "text-lg",
           )}
         >

@@ -19,8 +19,7 @@ import {
 } from "@/services/customer-photo.service";
 import { fileToArrayBuffer, resizeImageFileForUpload } from "@/utils/image-resize";
 
-const FIELD_LABEL =
-  "font-body block text-xs font-light tracking-[0.15em] text-on-surface-variant uppercase";
+const FIELD_LABEL = "font-body block text-xs font-medium text-on-surface-variant";
 
 type CustomerProfilePhotosProps = {
   businessId: string;
@@ -98,7 +97,7 @@ export function CustomerProfilePhotos({
     <div>
       <div className="flex items-center justify-between gap-2">
         <p className={FIELD_LABEL}>Hairstyle photos (optional)</p>
-        <span className="text-[11px] text-on-surface-variant">
+        <span className="text-xs text-on-surface-variant">
           {photos.length}/{MAX_CUSTOMER_PHOTOS}
         </span>
       </div>

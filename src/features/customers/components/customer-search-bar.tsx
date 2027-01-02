@@ -82,7 +82,7 @@ export function CustomerSearchBar({
             className="absolute top-[calc(100%+0.5rem)] right-0 z-30 w-[min(calc(100vw-2.5rem),20rem)] rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 shadow-lg"
           >
             <div className="flex flex-col gap-2">
-              <span className="text-label-sm font-semibold tracking-widest text-on-surface-variant uppercase">
+              <span className="text-label-sm font-semibold st text-on-surface-variant">
                 Visits
               </span>
               <CustomerVisitFilterSegment

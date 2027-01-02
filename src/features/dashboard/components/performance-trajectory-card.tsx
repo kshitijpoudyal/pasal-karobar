@@ -79,7 +79,7 @@ export function PerformanceTrajectoryCard({
                       title={`Income ${formatCompactNpr(point.income)}`}
                     />
                     {isPeak ? (
-                      <div className="squircle absolute -top-11 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap bg-on-surface px-3 py-1.5 text-[10px] font-bold tracking-wider text-surface-bright uppercase sm:block">
+                      <div className="squircle absolute -top-11 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap bg-on-surface px-3 py-1.5 text-xs font-bold r text-surface-bright sm:block">
                         {formatCompactNpr(point.income)}
                       </div>
                     ) : null}
@@ -97,11 +97,18 @@ export function PerformanceTrajectoryCard({
               );
             })}
           </div>
-          <div className="text-label-sm absolute bottom-0 flex w-full justify-between gap-1 border-t border-surface-container-high pt-6 font-bold text-on-surface-variant uppercase">
-            {safePoints.map((point) => (
+          <div className="text-label-sm absolute bottom-0 flex w-full justify-between gap-1 border-t border-surface-container-high pt-6 font-bold text-on-surface-variant">
+            {safePoints.map((point, i) => (
               <span
                 key={point.id}
-                className="flex-1 truncate text-center text-[10px] sm:text-xs"
+                className={cn(
+                  "flex min-w-0 flex-1 justify-center whitespace-nowrap",
+                  // A month has too many days for a phone: label the 1st, 5th, 10th…
+                  safePoints.length > 12 &&
+                    i !== 0 &&
+                    (i + 1) % 5 !== 0 &&
+                    "max-sm:invisible",
+                )}
               >
                 {point.label}
               </span>

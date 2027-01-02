@@ -36,9 +36,7 @@ export function CustomerInsightsCard({ insights }: CustomerInsightsCardProps) {
             key={item.label}
             className="rounded-xl bg-surface-container-lowest px-3 py-3"
           >
-            <p className="text-[10px] font-medium tracking-wide text-on-surface-variant uppercase">
-              {item.label}
-            </p>
+            <p className="text-xs font-medium text-on-surface-variant">{item.label}</p>
             <p className="font-headline text-xl font-bold text-on-surface">
               {item.value}
             </p>

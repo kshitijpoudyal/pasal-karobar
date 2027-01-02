@@ -194,7 +194,7 @@ function DayWeekPickerBody({
         >
           <ChevronLeft className="size-4" strokeWidth={1.75} />
         </button>
-        <h2 className="font-headline text-sm font-medium tracking-tight text-primary uppercase">
+        <h2 className="font-headline text-sm font-medium text-primary">
           {format(viewMonth, "MMMM yyyy")}
         </h2>
         <button
@@ -212,7 +212,7 @@ function DayWeekPickerBody({
           {WEEKDAY_HEADERS.map((label, index) => (
             <div
               key={`${label}-${index}`}
-              className="text-center text-[10px] font-semibold tracking-wider text-outline uppercase"
+              className="text-center text-xs font-semibold r text-outline"
             >
               {label}
             </div>
@@ -476,7 +476,7 @@ function BsDayWeekPickerBody({
         >
           <ChevronLeft className="size-4" strokeWidth={1.75} />
         </button>
-        <h2 className="font-headline text-sm font-medium tracking-tight text-primary uppercase">
+        <h2 className="font-headline text-sm font-medium text-primary">
           {bsMonthLabel(viewBsMonth)} {viewBsYear}
         </h2>
         <button
@@ -498,7 +498,7 @@ function BsDayWeekPickerBody({
           {WEEKDAY_HEADERS.map((label, index) => (
             <div
               key={`${label}-${index}`}
-              className="text-center text-[10px] font-semibold tracking-wider text-outline uppercase"
+              className="text-center text-xs font-semibold r text-outline"
             >
               {label}
             </div>

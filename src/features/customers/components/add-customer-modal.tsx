@@ -22,8 +22,7 @@ import {
 import { cn } from "@/lib/utils";
 import type { Customer } from "@/types/database";
 
-const FIELD_LABEL =
-  "font-body block text-xs font-light tracking-[0.15em] text-on-surface-variant uppercase";
+const FIELD_LABEL = "font-body block text-xs font-medium text-on-surface-variant";
 
 const SQUIRCLE_FIELD_INPUT =
   "font-body w-full border-none bg-transparent p-0 text-lg font-medium text-on-surface outline-none placeholder:text-outline-variant focus:ring-0";
