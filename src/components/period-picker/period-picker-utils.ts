@@ -1,302 +1,243 @@
+import type { CalendarSystem } from "@/constants/calendar-system";
 import {
-  addMonths,
-  addYears,
-  eachDayOfInterval,
-  endOfMonth,
-  endOfWeek,
-  format,
-  getYear,
-  isAfter,
-  isBefore,
-  isSameDay,
-  isSameMonth,
-  isWithinInterval,
-  startOfDay,
-  startOfMonth,
-  startOfWeek,
-  subMonths,
-} from "date-fns";
+  calendarParts,
+  formatAdDateKey,
+  formatAdSpan,
+  formatMonthName,
+  formatMonthYear,
+  monthGrid,
+  monthStartsInYear,
+  periodBounds,
+  shiftPeriod,
+  type CalendarPeriod,
+} from "@/utils/calendar";
+import { formatDateKeyForDisplay } from "@/utils/format-date-key";
 
-import type { DashboardGranularity } from "@/utils/date-ranges";
-import { businessTodayDateKey, dateKeyInTimeZone } from "@/utils/business-datetime";
-import { adDateKeyToBs } from "@/utils/nepali-calendar";
+export type PeriodPickerMode = CalendarPeriod;
 
-export type PeriodPickerMode = Extract<
-  DashboardGranularity,
-  "day" | "week" | "month" | "year"
->;
+/** What the page shows. A mode opens on its own view and can zoom out from it. */
+export type PickerView = "days" | "months" | "years";
 
-const MONTH_LABELS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-] as const;
+export const VIEW_FOR_MODE: Record<PeriodPickerMode, PickerView> = {
+  day: "days",
+  week: "days",
+  month: "months",
+  year: "years",
+};
 
-/** Calendar columns: Sunday → Saturday (matches design mock). */
-const WEEKDAY_HEADERS = ["S", "M", "T", "W", "T", "F", "S"] as const;
+export const ZOOM_OUT: Record<PickerView, PickerView | null> = {
+  days: "months",
+  months: "years",
+  years: null,
+};
 
-const YEAR_PAGE_ORIGIN = 2000;
+export const ZOOM_IN: Record<PickerView, PickerView> = {
+  years: "months",
+  months: "days",
+  days: "days",
+};
+
 const YEARS_PER_PAGE = 12;
 
-export const BS_YEAR_PAGE_ORIGIN = 2070;
-export const BS_YEARS_PER_PAGE = 12;
+/** The days a person may pick, both ends included. */
+export type PickerLimits = { minKey: string; maxKey: string };
 
-export function bsYearPageStartFor(year: number): number {
-  const offset = Math.floor((year - BS_YEAR_PAGE_ORIGIN) / BS_YEARS_PER_PAGE);
-  return BS_YEAR_PAGE_ORIGIN + offset * BS_YEARS_PER_PAGE;
+export type PickerCell = {
+  /** The A.D. day that picking this cell lands on, already inside the limits. */
+  key: string;
+  label: string;
+  /** The same date in the other calendar. */
+  subLabel?: string;
+  ariaLabel: string;
+  disabled: boolean;
+  isCursor: boolean;
+  isSelected: boolean;
+  isCurrent: boolean;
+  /** A neighbouring month's day, shown to complete the week. */
+  isOutside: boolean;
+};
+
+export function clampKey(key: string, { minKey, maxKey }: PickerLimits): string {
+  if (key > maxKey) return maxKey;
+  return key < minKey ? minKey : key;
 }
 
-export function bsYearsOnPage(pageStart: number): number[] {
-  return Array.from({ length: BS_YEARS_PER_PAGE }, (_, i) => pageStart + i);
+function firstYearOnPage(year: number): number {
+  return year - (year % YEARS_PER_PAGE);
 }
 
-export function stepBsMonthView(
-  bsYear: number,
-  bsMonth: number,
+/** Moves one page: a month of days, a year of months, or 12 years. */
+export function shiftPage(
+  view: PickerView,
+  key: string,
   direction: -1 | 1,
-): { year: number; month: number } {
-  let month = bsMonth + direction;
-  let year = bsYear;
-  if (month > 12) {
-    month = 1;
-    year += 1;
-  } else if (month < 1) {
-    month = 12;
-    year -= 1;
-  }
-  return { year, month };
-}
-
-export function isFutureBsDateKey(
-  adDateKey: string,
-  timeZone: string,
-  now: Date = new Date(),
-): boolean {
-  if (!adDateKey) return true;
-  return adDateKey > businessTodayDateKey(timeZone, now);
-}
-
-export function isBeforeEarliestBsDateKey(
-  adDateKey: string,
-  earliest: Date | null | undefined,
-  timeZone: string,
-): boolean {
-  if (!adDateKey || !earliest) return false;
-  return adDateKey < businessTodayDateKey(timeZone, earliest);
-}
-
-export function isFutureBsMonth(
-  bsYear: number,
-  bsMonth: number,
-  timeZone: string,
-  now: Date = new Date(),
-): boolean {
-  const todayBs = adDateKeyToBs(businessTodayDateKey(timeZone, now));
-  if (!todayBs) return false;
-  return bsYear > todayBs.year || (bsYear === todayBs.year && bsMonth > todayBs.month);
-}
-
-export function isBeforeEarliestBsMonth(
-  bsYear: number,
-  bsMonth: number,
-  earliest: Date | null | undefined,
-  timeZone: string,
-): boolean {
-  if (!earliest) return false;
-  const earliestBs = adDateKeyToBs(businessTodayDateKey(timeZone, earliest));
-  if (!earliestBs) return false;
-  return (
-    bsYear < earliestBs.year ||
-    (bsYear === earliestBs.year && bsMonth < earliestBs.month)
+  system: CalendarSystem,
+): string {
+  if (view === "days") return shiftPeriod(key, "month", direction, system);
+  return shiftPeriod(
+    key,
+    "year",
+    direction * (view === "months" ? 1 : YEARS_PER_PAGE),
+    system,
   );
 }
 
-export function isFutureBsYear(
-  bsYear: number,
-  timeZone: string,
-  now: Date = new Date(),
+/** True when the page before or after this one has nothing to pick. */
+export function isLastPage(
+  view: PickerView,
+  key: string,
+  direction: -1 | 1,
+  system: CalendarSystem,
+  limits: PickerLimits,
 ): boolean {
-  const todayBs = adDateKeyToBs(businessTodayDateKey(timeZone, now));
-  if (!todayBs) return false;
-  return bsYear > todayBs.year;
+  const { fromKey, toKey } = pageBounds(view, key, system);
+  return direction === 1 ? toKey >= limits.maxKey : fromKey <= limits.minKey;
 }
 
-export function isBeforeEarliestBsYear(
-  bsYear: number,
-  earliest: Date | null | undefined,
-  timeZone: string,
-): boolean {
-  if (!earliest) return false;
-  const earliestBs = adDateKeyToBs(businessTodayDateKey(timeZone, earliest));
-  if (!earliestBs) return false;
-  return bsYear < earliestBs.year;
-}
-
-export function isBsYearPageBeforeEarliest(
-  pageStart: number,
-  earliest: Date | null | undefined,
-  timeZone: string,
-): boolean {
-  if (!earliest) return false;
-  const earliestBs = adDateKeyToBs(businessTodayDateKey(timeZone, earliest));
-  if (!earliestBs) return false;
-  return pageStart <= bsYearPageStartFor(earliestBs.year);
-}
-
-export function anchorBsParts(
-  anchorDate: Date,
-  timeZone: string,
-): { year: number; month: number; day: number } | null {
-  const anchorKey = dateKeyInTimeZone(anchorDate.toISOString(), timeZone);
-  return adDateKeyToBs(anchorKey);
-}
-
-export function bsViewPartsFromDateKey(
-  dateKey: string,
-): { year: number; month: number } | null {
-  const bs = adDateKeyToBs(dateKey);
-  if (!bs) return null;
-  return { year: bs.year, month: bs.month };
-}
-
-export function todayBsViewParts(
-  timeZone: string,
-  now: Date = new Date(),
-): { year: number; month: number } | null {
-  return bsViewPartsFromDateKey(businessTodayDateKey(timeZone, now));
-}
-
-export function resolveBsViewParts(
-  anchorDate: Date,
-  timeZone: string,
-): { year: number; month: number } {
-  const anchorKey = dateKeyInTimeZone(anchorDate.toISOString(), timeZone);
-  return (
-    bsViewPartsFromDateKey(anchorKey) ??
-    todayBsViewParts(timeZone) ?? { year: 2080, month: 1 }
-  );
-}
-
-export function calendarCellsForMonth(viewMonth: Date): Date[] {
-  const monthStart = startOfMonth(viewMonth);
-  const monthEnd = endOfMonth(viewMonth);
-  const gridStart = addDaysSundayStart(monthStart, -monthStart.getDay());
-  const gridEnd = addDaysSundayStart(monthEnd, 6 - monthEnd.getDay());
-  return eachDayOfInterval({ start: gridStart, end: gridEnd });
-}
-
-function addDaysSundayStart(date: Date, days: number): Date {
-  const result = new Date(date);
-  result.setDate(result.getDate() + days);
-  return startOfDay(result);
-}
-
-export function yearPageStartFor(year: number): number {
-  const offset = Math.floor((year - YEAR_PAGE_ORIGIN) / YEARS_PER_PAGE);
-  return YEAR_PAGE_ORIGIN + offset * YEARS_PER_PAGE;
-}
-
-export function yearsOnPage(pageStart: number): number[] {
-  return Array.from({ length: YEARS_PER_PAGE }, (_, i) => pageStart + i);
-}
-
-export function isFutureDay(day: Date, now: Date = new Date()): boolean {
-  return isAfter(startOfDay(day), startOfDay(now));
-}
-
-export function isFutureMonth(
-  year: number,
-  monthIndex: number,
-  now = new Date(),
-): boolean {
-  const candidate = new Date(year, monthIndex, 1);
-  return isAfter(startOfMonth(candidate), startOfMonth(now));
-}
-
-export function isFutureYear(year: number, now = new Date()): boolean {
-  return year > getYear(now);
-}
-
-export function isBeforeEarliestDay(
-  day: Date,
-  earliest: Date | null | undefined,
-): boolean {
-  if (!earliest) return false;
-  return isBefore(startOfDay(day), startOfDay(earliest));
-}
-
-export function isBeforeEarliestMonth(
-  year: number,
-  monthIndex: number,
-  earliest: Date | null | undefined,
-): boolean {
-  if (!earliest) return false;
-  const candidate = startOfMonth(new Date(year, monthIndex, 1));
-  return isBefore(candidate, startOfMonth(earliest));
-}
-
-export function isBeforeEarliestYear(
-  year: number,
-  earliest: Date | null | undefined,
-): boolean {
-  if (!earliest) return false;
-  return year < getYear(earliest);
-}
-
-export function isViewMonthBeforeEarliest(
-  viewMonth: Date,
-  earliest: Date | null | undefined,
-): boolean {
-  if (!earliest) return false;
-  return isBefore(startOfMonth(viewMonth), startOfMonth(earliest));
-}
-
-export function isYearPageBeforeEarliest(
-  pageStart: number,
-  earliest: Date | null | undefined,
-): boolean {
-  if (!earliest) return false;
-  return pageStart <= yearPageStartFor(getYear(earliest));
-}
-
-export function weekIntervalForAnchor(anchor: Date): { start: Date; end: Date } {
+function pageBounds(view: PickerView, key: string, system: CalendarSystem) {
+  if (view === "days") return periodBounds("month", key, system);
+  if (view === "months") return periodBounds("year", key, system);
+  const { year } = calendarParts(key, system);
+  const offset = firstYearOnPage(year) - year;
   return {
-    start: startOfWeek(anchor, { weekStartsOn: 1 }),
-    end: endOfWeek(anchor, { weekStartsOn: 1 }),
+    fromKey: periodBounds("year", shiftPeriod(key, "year", offset, system), system)
+      .fromKey,
+    toKey: periodBounds(
+      "year",
+      shiftPeriod(key, "year", offset + YEARS_PER_PAGE - 1, system),
+      system,
+    ).toKey,
   };
 }
 
-export function isDayInSelectedWeek(
-  day: Date,
-  draft: Date,
-  mode: PeriodPickerMode,
-): boolean {
-  if (mode !== "week") return false;
-  const { start, end } = weekIntervalForAnchor(draft);
-  return isWithinInterval(startOfDay(day), { start, end });
+/** Where a key press moves the cursor, or null when the key means nothing here. */
+export function moveCursor(
+  view: PickerView,
+  key: string,
+  pressed: string,
+  system: CalendarSystem,
+): string | null {
+  if (pressed === "PageUp") return shiftPage(view, key, -1, system);
+  if (pressed === "PageDown") return shiftPage(view, key, 1, system);
+
+  const unit = view === "days" ? "day" : view === "months" ? "month" : "year";
+  const perRow = view === "days" ? 7 : 3;
+  const steps: Record<string, number> = {
+    ArrowLeft: -1,
+    ArrowRight: 1,
+    ArrowUp: -perRow,
+    ArrowDown: perRow,
+  };
+  const step = steps[pressed];
+  if (step) return shiftPeriod(key, unit, step, system);
+
+  if (view === "days" && (pressed === "Home" || pressed === "End")) {
+    const week = periodBounds("week", key, system);
+    return pressed === "Home" ? week.fromKey : week.toKey;
+  }
+  return null;
 }
 
-export {
-  MONTH_LABELS,
-  WEEKDAY_HEADERS,
-  YEAR_PAGE_ORIGIN,
-  YEARS_PER_PAGE,
-  addMonths,
-  subMonths,
-  addYears,
-  format,
-  getYear,
-  isSameDay,
-  isSameMonth,
-  startOfMonth,
-  startOfDay,
-};
+export function pageTitle(
+  view: PickerView,
+  key: string,
+  system: CalendarSystem,
+): string {
+  if (view === "days") return formatMonthYear(key, system);
+  const { year } = calendarParts(key, system);
+  if (view === "months") return String(year);
+  const first = firstYearOnPage(year);
+  return `${first} – ${first + YEARS_PER_PAGE - 1}`;
+}
+
+/** The English months or years this Nepali page covers. */
+export function pageSubtitle(
+  view: PickerView,
+  key: string,
+  system: CalendarSystem,
+): string | null {
+  if (system !== "BS") return null;
+  if (view === "days") return formatAdSpan(periodBounds("month", key, system));
+  const { fromKey, toKey } = pageBounds(view, key, system);
+  return `${fromKey.slice(0, 4)} – ${toKey.slice(0, 4)} A.D.`;
+}
+
+export function pickerCells({
+  view,
+  mode,
+  cursorKey,
+  selectedKey,
+  todayKey,
+  limits,
+  system,
+}: {
+  view: PickerView;
+  mode: PeriodPickerMode;
+  cursorKey: string;
+  selectedKey: string;
+  todayKey: string;
+  limits: PickerLimits;
+  system: CalendarSystem;
+}): PickerCell[] {
+  const isBs = system === "BS";
+
+  if (view === "days") {
+    const month = periodBounds("month", cursorKey, system);
+    const selected = periodBounds(
+      mode === "week" ? "week" : "day",
+      selectedKey,
+      system,
+    );
+    return monthGrid(cursorKey, system).map((key) => ({
+      key,
+      label: String(calendarParts(key, system).day),
+      subLabel: isBs
+        ? formatAdDateKey(key, key.endsWith("-01") ? "d MMM" : "d")
+        : undefined,
+      ariaLabel: isBs
+        ? `${formatDateKeyForDisplay(key, system)}, ${formatAdDateKey(key, "d MMMM yyyy")}`
+        : formatDateKeyForDisplay(key, system),
+      disabled: key < limits.minKey || key > limits.maxKey,
+      isCursor: key === cursorKey,
+      isSelected: key >= selected.fromKey && key <= selected.toKey,
+      isCurrent: key === todayKey,
+      isOutside: key < month.fromKey || key > month.toKey,
+    }));
+  }
+
+  const period = view === "months" ? "month" : "year";
+  const starts =
+    view === "months"
+      ? monthStartsInYear(cursorKey, system)
+      : Array.from({ length: YEARS_PER_PAGE }, (_, i) => {
+          const { year } = calendarParts(cursorKey, system);
+          const offset = firstYearOnPage(year) + i - year;
+          const key = shiftPeriod(cursorKey, "year", offset, system);
+          return periodBounds("year", key, system).fromKey;
+        });
+
+  return starts.map((start) => {
+    const { fromKey, toKey } = periodBounds(period, start, system);
+    const contains = (key: string) => key >= fromKey && key <= toKey;
+    const { year } = calendarParts(start, system);
+    const label =
+      view === "months"
+        ? formatMonthName(start, system, isBs ? "long" : "short")
+        : String(year);
+    const span =
+      view === "months"
+        ? `${formatAdDateKey(fromKey, "MMM")} – ${formatAdDateKey(toKey, "MMM")}`
+        : `${fromKey.slice(0, 4)} – ${toKey.slice(2, 4)}`;
+    return {
+      key: clampKey(start, limits),
+      label,
+      subLabel: isBs ? span : undefined,
+      ariaLabel: `${view === "months" ? formatMonthYear(start, system) : label}${isBs ? `, ${span}` : ""}`,
+      disabled: toKey < limits.minKey || fromKey > limits.maxKey,
+      isCursor: contains(cursorKey),
+      isSelected: contains(selectedKey),
+      isCurrent: contains(todayKey),
+      isOutside: false,
+    };
+  });
+}

@@ -1,13 +1,4 @@
-import {
-  addDays,
-  addMonths,
-  addYears,
-  format,
-  isAfter,
-  isBefore,
-  parseISO,
-  subYears,
-} from "date-fns";
+import { isAfter, isBefore, parseISO } from "date-fns";
 
 import type { CalendarSystem } from "@/constants/calendar-system";
 import {
@@ -15,21 +6,18 @@ import {
   businessTodayDateKey,
   dateKeyInTimeZone,
   endOfZonedDay,
-  formatDashboardScrubberLabelForCalendar,
+  formatPeriodLabel,
   getActivityDateRangeInTimeZone,
   startOfZonedDay,
   zonedPeriodBounds,
 } from "@/utils/business-datetime";
-import { adDateKeyToBs, bsToAdDateKey } from "@/utils/nepali-calendar";
+import { periodBounds, shiftPeriod } from "@/utils/calendar";
 
 export type ActivityTimeframe = "Today" | "This Week" | "This Month" | "This Year";
 
 export type ActivityCategoryFilter = "All" | "Income" | "Expense";
 
 export type DashboardGranularity = "day" | "week" | "month" | "year";
-
-/** @deprecated Use DashboardGranularity */
-export type DashboardPeriod = "DAILY" | "WEEKLY" | "MONTHLY" | "YEARLY";
 
 export function getActivityDateRange(
   timeframe: ActivityTimeframe,
@@ -53,23 +41,6 @@ export function resolveDashboardRange(
   return zonedPeriodBounds(granularity, anchorDate, timeZone, now, calendarSystem);
 }
 
-function stepBsMonth(
-  bsYear: number,
-  bsMonth: number,
-  direction: -1 | 1,
-): { year: number; month: number } {
-  let month = bsMonth + direction;
-  let year = bsYear;
-  if (month > 12) {
-    month = 1;
-    year += 1;
-  } else if (month < 1) {
-    month = 12;
-    year -= 1;
-  }
-  return { year, month };
-}
-
 export function stepDashboardAnchor(
   granularity: DashboardGranularity,
   anchorDate: Date,
@@ -77,32 +48,17 @@ export function stepDashboardAnchor(
   timeZone: string = DEFAULT_BUSINESS_TIMEZONE,
   calendarSystem: CalendarSystem = "AD",
 ): Date {
-  if (calendarSystem === "BS" && (granularity === "month" || granularity === "year")) {
-    const anchorKey = dateKeyInTimeZone(anchorDate.toISOString(), timeZone);
-    const anchorBs = adDateKeyToBs(anchorKey);
-    if (anchorBs) {
-      if (granularity === "month") {
-        const next = stepBsMonth(anchorBs.year, anchorBs.month, direction);
-        const nextKey = bsToAdDateKey(next.year, next.month, 1);
-        if (nextKey) return startOfZonedDay(nextKey, timeZone);
-      }
-      if (granularity === "year") {
-        const nextKey = bsToAdDateKey(anchorBs.year + direction, 1, 1);
-        if (nextKey) return startOfZonedDay(nextKey, timeZone);
-      }
-    }
-  }
-
-  switch (granularity) {
-    case "day":
-      return addDays(anchorDate, direction);
-    case "week":
-      return addDays(anchorDate, 7 * direction);
-    case "month":
-      return addMonths(anchorDate, direction);
-    case "year":
-      return addYears(anchorDate, direction);
-  }
+  // Step from the period's first day: stepping back from the 31st and forward
+  // again would otherwise settle on the 30th.
+  const anchorKey = dateKeyInTimeZone(anchorDate.toISOString(), timeZone);
+  const fromKey =
+    granularity === "month" || granularity === "year"
+      ? periodBounds(granularity, anchorKey, calendarSystem).fromKey
+      : anchorKey;
+  return startOfZonedDay(
+    shiftPeriod(fromKey, granularity, direction, calendarSystem),
+    timeZone,
+  );
 }
 
 export function resolvePriorDashboardRange(
@@ -156,32 +112,11 @@ export function clampAnchorToToday(
 
 export function formatDashboardScrubberLabel(
   granularity: DashboardGranularity,
-  anchorDate: Date,
   range: { from: string; to: string },
   timeZone: string = DEFAULT_BUSINESS_TIMEZONE,
   calendarSystem: CalendarSystem = "AD",
 ): string {
-  const bsLabel = formatDashboardScrubberLabelForCalendar(
-    granularity,
-    range,
-    timeZone,
-    calendarSystem,
-  );
-  if (bsLabel) return bsLabel;
-
-  const from = parseISO(range.from);
-  const to = parseISO(range.to);
-
-  switch (granularity) {
-    case "day":
-      return format(from, "EEE, d MMM yyyy");
-    case "week":
-      return `${format(from, "d MMM")} – ${format(to, "d MMM yyyy")}`;
-    case "month":
-      return format(from, "MMMM yyyy");
-    case "year":
-      return format(from, "yyyy");
-  }
+  return formatPeriodLabel(granularity, range, timeZone, calendarSystem);
 }
 
 export function formatDashboardComparisonLabel(
@@ -214,44 +149,4 @@ export function clampAnchorToDataBounds(
     if (isBefore(date, minDay)) date = minDay;
   }
   return date;
-}
-
-/** @deprecated Use resolveDashboardRange with anchor = now */
-export const DASHBOARD_YEARLY_LOOKBACK = 5;
-
-/** @deprecated Use resolveDashboardRange */
-export function getDashboardDateRange(period: DashboardPeriod): {
-  from: string;
-  to: string;
-} {
-  const map: Record<DashboardPeriod, DashboardGranularity> = {
-    DAILY: "week",
-    WEEKLY: "month",
-    MONTHLY: "year",
-    YEARLY: "year",
-  };
-  const granularity = map[period];
-  const now = new Date();
-  if (period === "YEARLY") {
-    return resolveDashboardRange(
-      "year",
-      subYears(now, DASHBOARD_YEARLY_LOOKBACK - 1),
-      now,
-    );
-  }
-  return resolveDashboardRange(granularity, now, now);
-}
-
-/** @deprecated Use formatDashboardScrubberLabel */
-export function formatDashboardPeriodLabel(
-  period: DashboardPeriod,
-  range: { from: string; to: string },
-): string {
-  const map: Record<DashboardPeriod, DashboardGranularity> = {
-    DAILY: "week",
-    WEEKLY: "month",
-    MONTHLY: "year",
-    YEARLY: "year",
-  };
-  return formatDashboardScrubberLabel(map[period], parseISO(range.to), range);
 }

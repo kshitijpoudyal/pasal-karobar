@@ -15,37 +15,24 @@ import {
   dateKeyInTimeZone,
   DEFAULT_BUSINESS_TIMEZONE,
   hourInTimeZone,
-  isoDayInTimeZone,
   logTimezoneFormatMismatch,
-  parseDateKey,
   resolveBusinessTimeZone,
-  resolveCalendarMonthBounds,
   startOfZonedDay,
   zonedPeriodBounds,
 } from "@/utils/business-datetime";
 import {
-  adDateKeyToBs,
-  bsMonthBounds,
-  bsToAdDateKey,
-  daysInBsMonth,
-  daysBetweenDateKeys,
-  formatBsDayShort,
-  formatBsMonthShort,
-  formatBsMonthYear,
-  formatBsWeekday,
-  formatBsWeekdayShort,
-} from "@/utils/nepali-calendar";
-import {
-  eachDayOfInterval,
-  eachMonthOfInterval,
-  endOfDay,
-  format,
-  min,
-  parseISO,
-  startOfMonth,
-  endOfMonth,
-  startOfYear,
-} from "date-fns";
+  calendarParts,
+  formatAdDateKey,
+  formatMonthName,
+  formatMonthYear,
+  monthGrid,
+  monthStartsInYear,
+  periodBounds,
+} from "@/utils/calendar";
+import { addDaysToDateKey, daysBetweenDateKeys, eachDateKey } from "@/utils/date-key";
+import { formatDateKeyForDisplay } from "@/utils/format-date-key";
+import { formatWeekday, formatWeekdayShort } from "@/utils/nepali-calendar";
+import { format, min, parseISO } from "date-fns";
 
 export type { TrajectoryPoint } from "@/services/dashboard-summary";
 export type {
@@ -107,130 +94,34 @@ export function buildMonthDayHeatmap(
   timeZone: string = DEFAULT_BUSINESS_TIMEZONE,
   calendarSystem: CalendarSystem = "AD",
 ): MonthDayHeatmap {
-  if (calendarSystem === "BS") {
-    const refKey = dateKeyInTimeZone(referenceDate.toISOString(), timeZone);
-    const refBs = adDateKeyToBs(refKey);
-    if (!refBs) {
-      return buildMonthDayHeatmap(transactions, referenceDate, timeZone, "AD");
-    }
-    const bounds = bsMonthBounds(refBs.year, refBs.month);
-    if (!bounds) {
-      return buildMonthDayHeatmap(transactions, referenceDate, timeZone, "AD");
-    }
-
-    const byDate = new Map<string, { visitCount: number; revenue: number }>();
-    for (const tx of transactions) {
-      if (tx.type !== "INCOME") continue;
-      const key = dateKeyInTimeZone(tx.transaction_date, timeZone);
-      if (key < bounds.fromKey || key > bounds.toKey) continue;
-      const bucket = byDate.get(key) ?? { visitCount: 0, revenue: 0 };
-      bucket.visitCount += 1;
-      bucket.revenue += Number(tx.total);
-      byDate.set(key, bucket);
-    }
-
-    const monthDays = daysInBsMonth(refBs.year, refBs.month);
-    const monthStart = startOfZonedDay(bounds.fromKey, timeZone);
-    const days: MonthHeatmapDay[] = [];
-    const leadingPad = isoDayInTimeZone(monthStart.toISOString(), timeZone) - 1;
-    for (let i = 0; i < leadingPad; i += 1) {
-      days.push({
-        dateKey: "",
-        dayOfMonth: 0,
-        visitCount: 0,
-        revenue: 0,
-        inMonth: false,
-      });
-    }
-
-    for (let day = 1; day <= monthDays; day += 1) {
-      const key = bsToAdDateKey(refBs.year, refBs.month, day) ?? "";
-      const stats = key
-        ? (byDate.get(key) ?? { visitCount: 0, revenue: 0 })
-        : { visitCount: 0, revenue: 0 };
-      days.push({
-        dateKey: key,
-        dayOfMonth: day,
-        visitCount: stats.visitCount,
-        revenue: stats.revenue,
-        inMonth: Boolean(key),
-      });
-    }
-
-    while (days.length % 7 !== 0) {
-      days.push({
-        dateKey: "",
-        dayOfMonth: 0,
-        visitCount: 0,
-        revenue: 0,
-        inMonth: false,
-      });
-    }
-
-    return {
-      monthLabel: formatBsMonthYear(bounds.fromKey) ?? `${refBs.year}`,
-      days,
-    };
-  }
-
   const refKey = dateKeyInTimeZone(referenceDate.toISOString(), timeZone);
-  const { year, month } = parseDateKey(refKey);
-  const monthStartKey = `${year}-${String(month).padStart(2, "0")}-01`;
-  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
-  const monthEndKey = `${year}-${String(month).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
-  const monthStart = startOfZonedDay(monthStartKey, timeZone);
-  const monthEnd = startOfZonedDay(monthEndKey, timeZone);
-  const monthDays = eachDayOfInterval({ start: monthStart, end: monthEnd });
+  const bounds = periodBounds("month", refKey, calendarSystem);
 
   const byDate = new Map<string, { visitCount: number; revenue: number }>();
   for (const tx of transactions) {
     if (tx.type !== "INCOME") continue;
     const key = dateKeyInTimeZone(tx.transaction_date, timeZone);
-    if (key < monthStartKey || key > monthEndKey) continue;
+    if (key < bounds.fromKey || key > bounds.toKey) continue;
     const bucket = byDate.get(key) ?? { visitCount: 0, revenue: 0 };
     bucket.visitCount += 1;
     bucket.revenue += Number(tx.total);
     byDate.set(key, bucket);
   }
 
-  const days: MonthHeatmapDay[] = [];
-  const leadingPad = isoDayInTimeZone(monthStart.toISOString(), timeZone) - 1;
-  for (let i = 0; i < leadingPad; i += 1) {
-    days.push({
-      dateKey: "",
-      dayOfMonth: 0,
-      visitCount: 0,
-      revenue: 0,
-      inMonth: false,
-    });
-  }
-
-  for (const day of monthDays) {
-    const dateKey = format(day, "yyyy-MM-dd");
-    const stats = byDate.get(dateKey) ?? { visitCount: 0, revenue: 0 };
-    days.push({
-      dateKey,
-      dayOfMonth: day.getDate(),
-      visitCount: stats.visitCount,
-      revenue: stats.revenue,
+  const days = monthGrid(refKey, calendarSystem).map((key): MonthHeatmapDay => {
+    if (key < bounds.fromKey || key > bounds.toKey) {
+      return { dateKey: "", dayOfMonth: 0, visitCount: 0, revenue: 0, inMonth: false };
+    }
+    return {
+      dateKey: key,
+      dayOfMonth: calendarParts(key, calendarSystem).day,
+      visitCount: byDate.get(key)?.visitCount ?? 0,
+      revenue: byDate.get(key)?.revenue ?? 0,
       inMonth: true,
-    });
-  }
+    };
+  });
 
-  while (days.length % 7 !== 0) {
-    days.push({
-      dateKey: "",
-      dayOfMonth: 0,
-      visitCount: 0,
-      revenue: 0,
-      inMonth: false,
-    });
-  }
-
-  return {
-    monthLabel: format(monthStart, "MMMM yyyy"),
-    days,
-  };
+  return { monthLabel: formatMonthYear(bounds.fromKey, calendarSystem), days };
 }
 
 function findBusiestContiguousHourRange(hourCounts: number[]): {
@@ -310,84 +201,22 @@ function formatHourEndLabel(hour: number): string {
   return format(new Date(2020, 0, 1, h, 59), "h:mm a");
 }
 
-const ISO_WEEKDAY_LABELS = [
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-  "Sunday",
-] as const;
+type VisitStats = { visits: number; revenue: number };
 
-function weekdayLabelFromIsoDay(isoDay: number): string {
-  return ISO_WEEKDAY_LABELS[isoDay - 1] ?? "Monday";
+function isBusier(a: VisitStats, b: VisitStats): boolean {
+  return a.visits > b.visits || (a.visits === b.visits && a.revenue > b.revenue);
 }
 
-function weekdayLabelForCalendar(
-  isoDay: number,
+function formatDayRange(
+  fromKey: string,
+  toKey: string,
   calendarSystem: CalendarSystem,
-  referenceDateKey: string,
-  timeZone: string,
 ): string {
-  if (calendarSystem !== "BS") return weekdayLabelFromIsoDay(isoDay);
-
-  const refIsoDay = isoDayInTimeZone(
-    startOfZonedDay(referenceDateKey, timeZone).toISOString(),
-    timeZone,
-  );
-  const { year, month, day } = parseDateKey(referenceDateKey);
-  const targetUtc = new Date(Date.UTC(year, month - 1, day + (isoDay - refIsoDay)));
-  const targetKey = `${targetUtc.getUTCFullYear()}-${String(targetUtc.getUTCMonth() + 1).padStart(2, "0")}-${String(targetUtc.getUTCDate()).padStart(2, "0")}`;
-  return formatBsWeekday(targetKey) ?? weekdayLabelFromIsoDay(isoDay);
-}
-
-function formatMonthYearFromMonthKey(periodMonthKey: string, timeZone: string): string {
-  return new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    month: "long",
-    year: "numeric",
-  }).format(startOfZonedDay(`${periodMonthKey}-01`, timeZone));
-}
-
-function formatDateKeyShort(dateKey: string, timeZone: string): string {
-  return new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    month: "short",
-    day: "numeric",
-  }).format(startOfZonedDay(dateKey, timeZone));
-}
-
-function weekRangeLabelForMonthWeek(
-  periodMonthKey: string,
-  weekIndex: number,
-  timeZone: string,
-): string {
-  const { year, month } = parseDateKey(`${periodMonthKey}-01`);
-  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
-  const startDay = weekIndex * 7 + 1;
-  const endDay = Math.min(startDay + 6, daysInMonth);
-  const startKey = `${periodMonthKey}-${String(startDay).padStart(2, "0")}`;
-  const endKey = `${periodMonthKey}-${String(endDay).padStart(2, "0")}`;
-  if (startDay === endDay) return formatDateKeyShort(startKey, timeZone);
-  return `${formatDateKeyShort(startKey, timeZone)} – ${formatDateKeyShort(endKey, timeZone)}`;
-}
-
-function weekRangeLabelForBsMonthWeek(
-  bsYear: number,
-  bsMonth: number,
-  weekIndex: number,
-): string {
-  const startDay = weekIndex * 7 + 1;
-  const endDay = Math.min(startDay + 6, daysInBsMonth(bsYear, bsMonth));
-  const startKey = bsToAdDateKey(bsYear, bsMonth, startDay);
-  const endKey = bsToAdDateKey(bsYear, bsMonth, endDay);
-  if (!startKey || !endKey) return `W${weekIndex + 1}`;
-  const startShort = formatBsDayShort(startKey);
-  const endShort = formatBsDayShort(endKey);
-  if (!startShort || !endShort) return `W${weekIndex + 1}`;
-  if (startDay === endDay) return startShort;
-  return `${startShort} – ${endShort}`;
+  const label = (key: string) =>
+    calendarSystem === "BS"
+      ? formatDateKeyForDisplay(key, calendarSystem, "short")
+      : formatAdDateKey(key, "MMM d");
+  return fromKey === toKey ? label(fromKey) : `${label(fromKey)} – ${label(toKey)}`;
 }
 
 export function buildPeakAnalysisInsights(
@@ -408,149 +237,58 @@ export function buildPeakAnalysisInsights(
   const periodVisitCount = incomeTx.length;
 
   // Busiest day of week (by visit count in period)
-  const byWeekday = new Map<number, { visits: number; revenue: number }>();
+  const byWeekday = new Map<string, { visits: number; revenue: number }>();
   for (const tx of incomeTx) {
-    const isoDay = isoDayInTimeZone(tx.transaction_date, timeZone);
-    const bucket = byWeekday.get(isoDay) ?? {
-      visits: 0,
-      revenue: 0,
-    };
+    const weekday = formatWeekday(dateKeyInTimeZone(tx.transaction_date, timeZone));
+    const bucket = byWeekday.get(weekday) ?? { visits: 0, revenue: 0 };
     bucket.visits += 1;
     bucket.revenue += Number(tx.total);
-    byWeekday.set(isoDay, bucket);
+    byWeekday.set(weekday, bucket);
   }
-  let peakWeekdayVisits = 0;
-  let peakWeekdayRevenue = 0;
-  let peakIsoDay = isoDayInTimeZone(incomeTx[0]!.transaction_date, timeZone);
-  for (const [isoDay, stats] of byWeekday) {
-    if (
-      stats.visits > peakWeekdayVisits ||
-      (stats.visits === peakWeekdayVisits && stats.revenue > peakWeekdayRevenue)
-    ) {
-      peakWeekdayVisits = stats.visits;
-      peakWeekdayRevenue = stats.revenue;
-      peakIsoDay = isoDay;
-    }
-  }
-
-  const periodReferenceKey = dateKeyInTimeZone(periodToIso, timeZone);
+  const [peakWeekday, peakWeekdayStats] = [...byWeekday].reduce((best, entry) =>
+    isBusier(entry[1], best[1]) ? entry : best,
+  );
   const busiestDayOfWeek: BusiestDayOfWeekInsight = {
-    dayLabel: weekdayLabelForCalendar(
-      peakIsoDay,
-      calendarSystem,
-      periodReferenceKey,
-      timeZone,
-    ),
-    visitCount: peakWeekdayVisits,
-    revenue: peakWeekdayRevenue,
+    dayLabel: peakWeekday,
+    visitCount: peakWeekdayStats.visits,
+    revenue: peakWeekdayStats.revenue,
     periodVisitCount,
   };
 
-  // Busiest week of month (calendar month of period end in business TZ)
+  // Busiest seven days of the month the period ends in, counted from the 1st
+  const month = periodBounds(
+    "month",
+    dateKeyInTimeZone(periodToIso, timeZone),
+    calendarSystem,
+  );
+  const weekStats = Array.from({ length: 5 }, () => ({ visits: 0, revenue: 0 }));
+  for (const tx of incomeTx) {
+    const key = dateKeyInTimeZone(tx.transaction_date, timeZone);
+    if (key < month.fromKey || key > month.toKey) continue;
+    const bucket = weekStats[Math.floor(daysBetweenDateKeys(month.fromKey, key) / 7)];
+    if (!bucket) continue;
+    bucket.visits += 1;
+    bucket.revenue += Number(tx.total);
+  }
+  const peakWeek = weekStats.reduce((best, stats) =>
+    isBusier(stats, best) ? stats : best,
+  );
   let busiestWeekOfMonth: BusiestWeekOfMonthInsight | null = null;
-
-  if (calendarSystem === "BS") {
-    const periodKey = dateKeyInTimeZone(periodToIso, timeZone);
-    const periodBs = adDateKeyToBs(periodKey);
-    const bounds = periodBs ? bsMonthBounds(periodBs.year, periodBs.month) : null;
-    if (periodBs && bounds) {
-      const daysInMonth = daysInBsMonth(periodBs.year, periodBs.month);
-      const numWeeks = Math.ceil(daysInMonth / 7);
-      const weekStats = Array.from({ length: numWeeks }, () => ({
-        visits: 0,
-        revenue: 0,
-      }));
-
-      for (const tx of incomeTx) {
-        const txKey = dateKeyInTimeZone(tx.transaction_date, timeZone);
-        if (txKey < bounds.fromKey || txKey > bounds.toKey) continue;
-        const dayOffset = daysBetweenDateKeys(bounds.fromKey, txKey);
-        if (dayOffset < 0) continue;
-        const weekIndex = Math.floor(dayOffset / 7);
-        const bucket = weekStats[weekIndex];
-        if (!bucket) continue;
-        bucket.visits += 1;
-        bucket.revenue += Number(tx.total);
-      }
-
-      let peakWeekIndex = 0;
-      let peakWeekVisits = 0;
-      let peakWeekRevenue = 0;
-      weekStats.forEach((stats, index) => {
-        if (
-          stats.visits > peakWeekVisits ||
-          (stats.visits === peakWeekVisits && stats.revenue > peakWeekRevenue)
-        ) {
-          peakWeekVisits = stats.visits;
-          peakWeekRevenue = stats.revenue;
-          peakWeekIndex = index;
-        }
-      });
-
-      busiestWeekOfMonth =
-        peakWeekVisits > 0
-          ? {
-              weekLabel: `W${peakWeekIndex + 1}`,
-              rangeLabel: weekRangeLabelForBsMonthWeek(
-                periodBs.year,
-                periodBs.month,
-                peakWeekIndex,
-              ),
-              monthLabel: formatBsMonthYear(bounds.fromKey) ?? String(periodBs.year),
-              visitCount: peakWeekVisits,
-              revenue: peakWeekRevenue,
-            }
-          : null;
-    }
-  } else {
-    const periodMonthKey = dateKeyInTimeZone(periodToIso, timeZone).slice(0, 7);
-    const { year: monthYear, month: monthNum } = parseDateKey(`${periodMonthKey}-01`);
-    const daysInMonth = new Date(Date.UTC(monthYear, monthNum, 0)).getUTCDate();
-    const numWeeks = Math.ceil(daysInMonth / 7);
-    const weekStats = Array.from({ length: numWeeks }, () => ({
-      visits: 0,
-      revenue: 0,
-    }));
-
-    for (const tx of incomeTx) {
-      const txKey = dateKeyInTimeZone(tx.transaction_date, timeZone);
-      if (!txKey.startsWith(periodMonthKey)) continue;
-      const dayOfMonth = Number.parseInt(txKey.slice(8, 10), 10);
-      const weekIndex = Math.floor((dayOfMonth - 1) / 7);
-      const bucket = weekStats[weekIndex];
-      if (!bucket) continue;
-      bucket.visits += 1;
-      bucket.revenue += Number(tx.total);
-    }
-
-    let peakWeekIndex = 0;
-    let peakWeekVisits = 0;
-    let peakWeekRevenue = 0;
-    weekStats.forEach((stats, index) => {
-      if (
-        stats.visits > peakWeekVisits ||
-        (stats.visits === peakWeekVisits && stats.revenue > peakWeekRevenue)
-      ) {
-        peakWeekVisits = stats.visits;
-        peakWeekRevenue = stats.revenue;
-        peakWeekIndex = index;
-      }
-    });
-
-    busiestWeekOfMonth =
-      peakWeekVisits > 0
-        ? {
-            weekLabel: `W${peakWeekIndex + 1}`,
-            rangeLabel: weekRangeLabelForMonthWeek(
-              periodMonthKey,
-              peakWeekIndex,
-              timeZone,
-            ),
-            monthLabel: formatMonthYearFromMonthKey(periodMonthKey, timeZone),
-            visitCount: peakWeekVisits,
-            revenue: peakWeekRevenue,
-          }
-        : null;
+  if (peakWeek.visits > 0) {
+    const weekIndex = weekStats.indexOf(peakWeek);
+    const fromKey = addDaysToDateKey(month.fromKey, weekIndex * 7);
+    const weekEnd = addDaysToDateKey(fromKey, 6);
+    busiestWeekOfMonth = {
+      weekLabel: `W${weekIndex + 1}`,
+      rangeLabel: formatDayRange(
+        fromKey,
+        weekEnd < month.toKey ? weekEnd : month.toKey,
+        calendarSystem,
+      ),
+      monthLabel: formatMonthYear(month.fromKey, calendarSystem),
+      visitCount: peakWeek.visits,
+      revenue: peakWeek.revenue,
+    };
   }
 
   // Busiest hour range (period-wide)
@@ -598,49 +336,6 @@ function aggregatePeriodMetrics(transactions: Transaction[]) {
   };
 }
 
-function addDaysToDateKey(dateKey: string, days: number): string {
-  const { year, month, day } = parseDateKey(dateKey);
-  const utc = new Date(Date.UTC(year, month - 1, day + days));
-  return `${utc.getUTCFullYear()}-${String(utc.getUTCMonth() + 1).padStart(2, "0")}-${String(utc.getUTCDate()).padStart(2, "0")}`;
-}
-
-function eachDateKeyInRange(fromKey: string, toKey: string): string[] {
-  const keys: string[] = [];
-  let current = fromKey;
-  while (current <= toKey) {
-    keys.push(current);
-    current = addDaysToDateKey(current, 1);
-  }
-  return keys;
-}
-
-function trajectoryLabelForDateKey(
-  dateKey: string,
-  granularity: DashboardGranularity,
-  calendarSystem: CalendarSystem,
-  fallbackDay: Date,
-): string {
-  if (calendarSystem !== "BS") {
-    switch (granularity) {
-      case "week":
-        return format(fallbackDay, "EEE");
-      case "month":
-        return String(parseDateKey(dateKey).day);
-      default:
-        return format(fallbackDay, "EEE");
-    }
-  }
-
-  switch (granularity) {
-    case "week":
-      return formatBsWeekdayShort(dateKey) ?? format(fallbackDay, "EEE");
-    case "month":
-      return String(adDateKeyToBs(dateKey)?.day ?? format(fallbackDay, "d"));
-    default:
-      return formatBsWeekdayShort(dateKey) ?? format(fallbackDay, "EEE");
-  }
-}
-
 export function buildPerformanceTrajectory(
   granularity: DashboardGranularity,
   fromIso: string,
@@ -651,8 +346,6 @@ export function buildPerformanceTrajectory(
 ): TrajectoryPoint[] {
   const fromKey = dateKeyInTimeZone(fromIso, timeZone);
   const toKey = dateKeyInTimeZone(toIso, timeZone);
-  const from = startOfZonedDay(fromKey, timeZone);
-  const to = startOfZonedDay(toKey, timeZone);
 
   if (granularity === "day") {
     const buckets: TrajectoryPoint[] = Array.from({ length: 24 }, (_, hour) => ({
@@ -670,14 +363,13 @@ export function buildPerformanceTrajectory(
   }
 
   if (granularity === "week") {
-    return eachDateKeyInRange(fromKey, toKey).map((key) => {
+    return eachDateKey(fromKey, toKey).map((key) => {
       const dayTx = transactions.filter(
         (tx) => dateKeyInTimeZone(tx.transaction_date, timeZone) === key,
       );
-      const fallbackDay = startOfZonedDay(key, timeZone);
       return {
         id: key,
-        label: trajectoryLabelForDateKey(key, "week", calendarSystem, fallbackDay),
+        label: formatWeekdayShort(key),
         income: sumByType(dayTx, "INCOME"),
         expense: sumByType(dayTx, "EXPENSE"),
       };
@@ -685,63 +377,32 @@ export function buildPerformanceTrajectory(
   }
 
   if (granularity === "month") {
-    const anchorKey = toKey;
-    const monthBounds = resolveCalendarMonthBounds(anchorKey, calendarSystem);
-    return eachDateKeyInRange(monthBounds.fromKey, toKey).map((key) => {
+    const monthBounds = periodBounds("month", toKey, calendarSystem);
+    return eachDateKey(monthBounds.fromKey, toKey).map((key) => {
       const dayTx = transactions.filter(
         (tx) => dateKeyInTimeZone(tx.transaction_date, timeZone) === key,
       );
-      const fallbackDay = startOfZonedDay(key, timeZone);
       return {
         id: key,
-        label: trajectoryLabelForDateKey(key, "month", calendarSystem, fallbackDay),
+        label: String(calendarParts(key, calendarSystem).day),
         income: sumByType(dayTx, "INCOME"),
         expense: sumByType(dayTx, "EXPENSE"),
       };
     });
   }
 
-  if (calendarSystem === "BS") {
-    const fromBs = adDateKeyToBs(fromKey);
-    if (fromBs) {
-      const points: TrajectoryPoint[] = [];
-      for (let month = 1; month <= 12; month += 1) {
-        const bounds = bsMonthBounds(fromBs.year, month);
-        if (!bounds) continue;
-
-        const effectiveFrom = bounds.fromKey < fromKey ? fromKey : bounds.fromKey;
-        const effectiveTo = bounds.toKey > toKey ? toKey : bounds.toKey;
-        const monthTx =
-          effectiveFrom <= effectiveTo
-            ? transactions.filter((tx) => {
-                const key = dateKeyInTimeZone(tx.transaction_date, timeZone);
-                return key >= effectiveFrom && key <= effectiveTo;
-              })
-            : [];
-
-        points.push({
-          id: `${fromBs.year}-${String(month).padStart(2, "0")}`,
-          label: formatBsMonthShort(month),
-          income: sumByType(monthTx, "INCOME"),
-          expense: sumByType(monthTx, "EXPENSE"),
-        });
-      }
-      return points;
-    }
-  }
-
-  const yearStart = startOfYear(from);
-  const months = eachMonthOfInterval({ start: yearStart, end: to });
-  return months.map((month) => {
-    const monthStart = startOfMonth(month);
-    const monthEnd = endOfMonth(month);
+  return monthStartsInYear(fromKey, calendarSystem).map((monthKey) => {
+    const month = periodBounds("month", monthKey, calendarSystem);
     const monthTx = transactions.filter((tx) => {
-      const d = parseISO(tx.transaction_date);
-      return d >= monthStart && d <= monthEnd;
+      const key = dateKeyInTimeZone(tx.transaction_date, timeZone);
+      return (
+        key >= month.fromKey && key <= month.toKey && key >= fromKey && key <= toKey
+      );
     });
+    const parts = calendarParts(monthKey, calendarSystem);
     return {
-      id: format(month, "yyyy-MM"),
-      label: format(month, "MMM"),
+      id: `${parts.year}-${String(parts.month).padStart(2, "0")}`,
+      label: formatMonthName(monthKey, calendarSystem, "short"),
       income: sumByType(monthTx, "INCOME"),
       expense: sumByType(monthTx, "EXPENSE"),
     };
@@ -783,7 +444,7 @@ export class DashboardService {
       periodToIso = normalized.to;
     }
 
-    const heatmapAnchor = endOfDay(parseISO(periodToIso));
+    const heatmapAnchor = parseISO(periodToIso);
 
     const anchorForPrior = parseISO(periodToIso);
     const priorRange = resolvePriorDashboardRange(

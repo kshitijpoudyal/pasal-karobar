@@ -4,7 +4,6 @@ import { ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { PeriodPickerDialog } from "@/components/period-picker";
-import type { PeriodPickerMode } from "@/components/period-picker";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import type { CalendarSystem } from "@/constants/calendar-system";
 import { cn } from "@/lib/utils";
@@ -57,7 +56,6 @@ export function DashboardTimeNavigator({
   );
   const scrubberLabel = formatDashboardScrubberLabel(
     granularity,
-    anchorDate,
     range,
     timeZone,
     calendarSystem,
@@ -75,8 +73,6 @@ export function DashboardTimeNavigator({
       stepDashboardAnchor(granularity, anchorDate, direction, timeZone, calendarSystem),
     );
   }
-
-  const pickerMode = granularity as PeriodPickerMode;
 
   return (
     <>
@@ -119,6 +115,8 @@ export function DashboardTimeNavigator({
 
             <button
               type="button"
+              aria-haspopup="dialog"
+              aria-expanded={pickerOpen}
               onClick={() => setPickerOpen(true)}
               className="font-headline min-w-0 rounded-full px-1.5 py-2 sm:px-4 text-sm font-medium text-on-surface transition-colors hover:bg-surface-container-low"
               aria-label="Choose period"
@@ -143,15 +141,14 @@ export function DashboardTimeNavigator({
 
       {pickerOpen ? (
         <PeriodPickerDialog
-          open
-          mode={pickerMode}
+          mode={granularity}
           anchorDate={anchorDate}
           anchorRef={periodTriggerRef}
           minSelectableDate={minSelectableDate}
           calendarSystem={calendarSystem}
           timeZone={timeZone}
           onClose={() => setPickerOpen(false)}
-          onApply={(date) => onAnchorChange(date)}
+          onApply={onAnchorChange}
         />
       ) : null}
     </>

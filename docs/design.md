@@ -70,3 +70,10 @@ Use the shared `Button` component (`src/components/ui/button.tsx`):
 
 - **Padding**: Generous padding (`1.5rem`) within cards and containers.
 - **Grid**: Fluid vertical stack for mobile, maintaining clear vertical rhythm between sections.
+
+## Calendar
+
+- Dates travel through the app as A.D. date keys (`YYYY-MM-DD`). `src/utils/calendar.ts` answers week, month and year questions in either calendar; do not do calendar maths with `Date`.
+- Nepali month lengths live in `src/constants/bs-month-lengths.ts`. Each April, check the new year's row against the official calendar and raise `BS_LAST_CONFIRMED_YEAR`.
+- Weeks start on Sunday in the Nepali calendar and on Monday in the A.D. one.
+- The period picker shows the English date under each Nepali one, offers only days between the first entry and today, and works by keyboard.
