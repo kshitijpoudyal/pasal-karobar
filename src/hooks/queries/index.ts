@@ -1,7 +1,7 @@
 export {
   useBusinessListQuery,
   useBusinessQuery,
-  useCreateBusinessMutation,
+  useEnsureBusinessMutation,
   useDeleteBusinessMutation,
   useUpdateBusinessMutation,
 } from "@/hooks/queries/use-business-queries";
