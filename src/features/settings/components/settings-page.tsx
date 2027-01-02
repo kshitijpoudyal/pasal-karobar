@@ -4,11 +4,12 @@ import { AppShell } from "@/components/layout/app-shell";
 import { BusinessIdentitySection } from "@/features/settings/components/business-identity-section";
 import { PaymentMethodsSection } from "@/features/settings/components/payment-methods-section";
 import { ServiceCatalogSection } from "@/features/settings/components/service-catalog-section";
+import { StaffLinkSection } from "@/features/settings/components/staff-link-section";
 import { PwaInstallCard } from "@/components/pwa/pwa-install-card";
 import { useActiveMember } from "@/providers/active-member-provider";
 
 export function SettingsPage() {
-  const { canEditSettings } = useActiveMember();
+  const { canEditSettings, isOwner } = useActiveMember();
 
   return (
     <AppShell
@@ -30,6 +31,7 @@ export function SettingsPage() {
         <div className="space-y-8 lg:space-y-12">
           <PwaInstallCard />
           <BusinessIdentitySection />
+          {isOwner ? <StaffLinkSection /> : null}
           <ServiceCatalogSection />
           <PaymentMethodsSection />
         </div>
